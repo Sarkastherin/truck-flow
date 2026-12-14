@@ -5,13 +5,14 @@ import { useAdministracion } from "~/context/AdministracionContext";
 import { Card } from "flowbite-react";
 import { formatCuit } from "~/components/InputsForm";
 import { useEffect, useMemo } from "react";
-import ButtonsActionsCtaCte from "~/components/specials/ButtonsActionsCtaCte";
 import TableMovimientos from "~/components/specials/TableMovimientos";
 import { useSociosComercial } from "~/context/SociosComercialesContext";
 import { useModal } from "~/context/ModalContext";
-import { SubTitles } from "~/components/SubTitles";
 import { LuBookUser } from "react-icons/lu";
 import { formatCurrency } from "~/utils/formats";
+import { Breadcrumb } from "~/components/Breadcrumb ";
+import { LuWalletCards, LuReceipt, LuUser } from "react-icons/lu";
+
 export function meta({}: Route.MetaArgs) {
   return [
     { title: "Cuenta Corriente" },
@@ -48,48 +49,62 @@ export default function CuentaCorriente() {
   if (ctaCte === undefined) {
     return <LoadingComponent />;
   }
+  const navItem = [
+    {
+      label: "Administración",
+      path: "/administracion",
+      icon: LuReceipt,
+    },
+    {
+      label: "Cuentas Corrientes",
+      path: "/administracion/cuentas-corrientes",
+      icon: LuWalletCards,
+    },
+    {
+      label: ctaCte?.cliente.razon_social || "",
+      icon: LuUser,
+    },
+  ];
 
   return (
     <div className="container mx-auto px-6 lg:px-0">
-      <SubTitles
-        title={`Cta Cte: ${ctaCte?.cliente.razon_social}`}
-        back_path="/administracion/cuentas-corrientes"
-        icon={{ component: LuBookUser, color: "text-orange-500" }}
-      />
-      <div className="px-6 py-8 w-full flex flex-col items-center max-w-7xl mx-auto">
-        <Card className="w-full mb-4">
-          <div className="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
-            <div className="flex items-start gap-4">
-              <div>
+      <Breadcrumb navItem={navItem} />
+      <div className="px-6 w-full flex flex-col gap-4 items-center max-w-full mx-auto">
+        <Card className="w-full mt-4">
+          <div className="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5">
+            <div className="flex items-center gap-4 min-w-0">
+              <div className="hidden sm:flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-100 dark:bg-base-700 text-primary-600 dark:text-primary-300">
+                <LuBookUser className="size-6" />
+              </div>
+              <div className="min-w-0">
                 <p className="text-sm text-base-500 dark:text-base-400">
                   Razón social
                 </p>
-                <h2 className="text-lg sm:text-xl font-semibold text-base-900 dark:text-white">
+                <h2 className="text-lg sm:text-xl font-semibold text-base-900 dark:text-white truncate">
                   {socio?.razon_social || "Cargando..."}
                 </h2>
-                <p className="text-sm text-base-600 dark:text-base-300 mt-1">
-                  CUIT: {formatCuit(socio?.cuit_cuil || "")}
-                </p>
-                <p className="text-sm text-base-600 dark:text-base-300">
-                  Cond. IVA: {socio?.condicion_iva || "-"}
+                <p className="text-sm text-base-600 dark:text-base-300 mt-1 truncate">
+                  CUIT: {formatCuit(socio?.cuit_cuil || "")} · Cond. IVA:{" "}
+                  {socio?.condicion_iva || "-"}
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-col items-end">
-              <span className="text-sm text-base-500 dark:text-base-400">
-                Saldo actual
-              </span>
-              <div
-                className={`mt-2 inline-flex items-center px-4 py-3 rounded-2xl text-white text-2xl font-bold ${saldo < 0 ? "bg-red-500" : saldo > 0 ? "bg-green-500" : "bg-base-500"}`}
-              >
-                {formatCurrency(saldo)}
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
+              <div className="flex flex-col items-start sm:items-end">
+                <span className="text-sm text-base-500 dark:text-base-400">
+                  Saldo actual
+                </span>
+                <div
+                  className={`mt-1 inline-flex items-center px-3 py-2 rounded-xl text-white text-xl sm:text-2xl font-bold ${saldo < 0 ? "bg-red-500" : saldo > 0 ? "bg-green-500" : "bg-base-500"}`}
+                >
+                  {formatCurrency(saldo)}
+                </div>
               </div>
             </div>
           </div>
         </Card>
-        <div className="w-full mt-6">
-          <ButtonsActionsCtaCte clienteId={socio?.id || ""} />
+        <div className="w-full">
           {ctaCte ? (
             <TableMovimientos movimientos={ctaCte.movimientos} />
           ) : (

@@ -561,6 +561,7 @@ export const AdministracionProvider = ({
           debe: monto,
           haber: 0,
           concepto: `Anulación de pago - ${motivo}`,
+          pedido_id:""
         };
         const { error: createError } = await createNewMovimiento(
           payload as MovimientoDetalle,

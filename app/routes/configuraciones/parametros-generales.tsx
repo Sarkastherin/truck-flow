@@ -107,20 +107,6 @@ export default function ParametrosGenerales() {
               onRowClicked={activeItem.onOpenDetails}
               searchKeys={["nombre"]}
             />
-            {/* <TableComponent
-              columns={activeItem.columns}
-              data={activeItem.data}
-              onRowClick={activeItem.onOpenDetails}
-              filterFields={activeItem.filterFields}
-              scrollHeightOffset={375}
-              inactiveField="active"
-              emptyState={{
-                title: `No hay ${activeItem.name.toLowerCase()} cargadas`,
-                description: `Puedes crear la primera ${activeItem.singularName.toLowerCase()} para comenzar.`,
-                actionLabel: `Crear ${activeItem.singularName}`,
-                onAction: activeItem.onOpenNew,
-              }}
-            /> */}
           </div>
         )}
       </div>

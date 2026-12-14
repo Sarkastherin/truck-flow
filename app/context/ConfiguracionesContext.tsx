@@ -37,7 +37,7 @@ import {
 } from "./GlobalContext";
 import { useUser } from "~/context/UserContext";
 
-type OptionsType = { label: string; value: string }[];
+type OptionsType = { label: string; value: string };
 
 type UpdateConfigMethod<T extends BaseGlobalEntity> = (
   existingEntity: T,
@@ -55,15 +55,19 @@ type ConfiguracionContextType = {
   itemsControl: ItemControl[];
   valoresPredefinidos: ValorPredefinido[];
   controlCarrozado: ControlCarrozado[];
-  vendedoresOptions: OptionsType;
-  carrozadosOptions: OptionsType;
-  puertasOptions: OptionsType;
-  coloresEsmalteOptions: OptionsType;
-  coloresLonaOptions: OptionsType;
-  trabajosChasisOptions: OptionsType;
-  armadoresOptions: OptionsType;
-  pintoresOptions: OptionsType;
-  montadoresOptions: OptionsType;
+  vendedoresOptions: {
+    label: string;
+    value: string;
+    telefono: string | undefined;
+  }[];
+  carrozadosOptions: OptionsType[];
+  puertasOptions: OptionsType[];
+  coloresEsmalteOptions: OptionsType[];
+  coloresLonaOptions: OptionsType[];
+  trabajosChasisOptions: OptionsType[];
+  armadoresOptions: OptionsType[];
+  pintoresOptions: OptionsType[];
+  montadoresOptions: OptionsType[];
   createNewCarrozado: CreateGlobalMethod<Carrozado>;
   updateCarrozado: UpdateConfigMethod<Carrozado>;
   deleteCarrozado: ToggleConfigMethod;
@@ -88,7 +92,7 @@ type ConfiguracionContextType = {
   updateItemControl: UpdateConfigMethod<ItemControl>;
   deleteItemControl: ToggleConfigMethod;
   reactivateItemControl: ToggleConfigMethod;
-  sectoresOptions: OptionsType;
+  sectoresOptions: OptionsType[];
   CUDValoresPredefinidos: (
     valoresPrefinidosData: ValorPredefinido[],
     deletedIds: string[],
@@ -98,7 +102,7 @@ type ConfiguracionContextType = {
     deletedIds: string[],
   ) => Promise<CrudGlobalResponse>;
   getCarrozadoNombre: (carrozadoId?: string) => string;
-  isLoading: boolean
+  isLoading: boolean;
 };
 
 type HeadersType = {
@@ -139,14 +143,14 @@ export const ConfiguracionesProvider = ({
   const [controlCarrozado, setControlCarrozado] = useState<ControlCarrozado[]>(
     [],
   );
-  const [isLoading, setIsLoading] = useState(false)
+  const [isLoading, setIsLoading] = useState(false);
   const [paramsFromSheets, setParamsFromSheets] = useState<{
     headers: HeadersType;
     values: Record<string, SheetCellValue[][]>;
   } | null>(null);
   const getConfiguracionesData = useCallback(async () => {
     try {
-      setIsLoading(true)
+      setIsLoading(true);
       const { data, error } = await getAllSheets(
         SHEET_ID_CONFIGURACIONES,
         SHEETS,
@@ -218,8 +222,9 @@ export const ConfiguracionesProvider = ({
     } catch (error) {
       console.error("Error fetching orders data:", error);
       return;
+    } finally {
+      setIsLoading(false);
     }
-    finally {setIsLoading(false)}
   }, []);
   const vendedoresOptions = useMemo(() => {
     const vendedores = personal.filter(
@@ -228,6 +233,7 @@ export const ConfiguracionesProvider = ({
     return vendedores.map((persona) => ({
       label: `${persona.nombre} ${persona.apellido}`,
       value: persona.id,
+      telefono: persona.telefono,
     }));
   }, [personal]);
 
@@ -505,7 +511,7 @@ export const ConfiguracionesProvider = ({
         CUDValoresPredefinidos,
         CUDControlCarrozado,
         getCarrozadoNombre,
-        isLoading
+        isLoading,
       }}
     >
       {children}

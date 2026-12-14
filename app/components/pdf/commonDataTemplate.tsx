@@ -63,11 +63,11 @@ export const DatosCarroceria = ({
     <View style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       <Box>
         <Row>
+          <Cell title="Armador" value={responsable || "—"} isFirst />
           <Cell
             title="Tipo de Carrocería"
             value={carrozadoNombre || "—"}
-            isFirst
-            flex={4}
+            flex={2}
           />
         </Row>
         <Row>
@@ -109,7 +109,6 @@ export const DatosCarroceria = ({
           />
           <Cell title="Color de Zócalo" value={colorZocaloNombre || "—"} />
           <Cell title="Color de Lona" value={colorLonaNombre || "—"} />
-          <Cell title="Armador" value={responsable || "—"} />
         </Row>
       </Box>
     </View>
@@ -118,9 +117,11 @@ export const DatosCarroceria = ({
 export const DatosCamion = ({
   pedidoData,
   convertToCM,
+  toColocaion = false,
 }: {
   pedidoData?: Pedido;
   convertToCM?: boolean;
+  toColocaion: boolean;
 }) => (
   <View>
     <Subtitle>Datos del Camión</Subtitle>
@@ -131,8 +132,10 @@ export const DatosCamion = ({
           value={pedidoData?.camion?.marca.toLocaleUpperCase()}
           isFirst
         />
-        <Cell title="Patente" value={pedidoData?.camion?.patente} />
         <Cell title="Modelo" value={pedidoData?.camion?.modelo} />
+      </Row>
+      <Row>
+        <Cell title="Patente" value={pedidoData?.camion?.patente} isFirst />
         <Cell
           title="Centro Eje"
           value={pedidoData?.camion?.centro_eje}
@@ -140,7 +143,7 @@ export const DatosCamion = ({
           unit="mm"
         />
       </Row>
-      <Row >
+      <Row>
         <Cell
           title="Tipo de larguero"
           value={pedidoData?.camion?.tipo_larguero?.toLocaleUpperCase()}
@@ -160,16 +163,23 @@ export const DatosCamion = ({
           unit="mm"
         />
       </Row>
+      {toColocaion && (
+        <>
+          <Row>
+            <Cell
+              title="Nombre de contacto"
+              value={pedidoData?.camion?.contacto_nombre}
+              isFirst
+            />
+            <Cell
+              title="Telefono de contacto"
+              value={pedidoData?.camion?.contacto_telefono || ""}
+            />
+          </Row>
+        </>
+      )}
       <Row isLast>
-        <Cell
-          title="Nombre de contacto"
-          value={pedidoData?.camion?.contacto_nombre}
-          isFirst
-        />
-        <Cell
-          title="Nombre de contacto"
-          value={pedidoData?.camion?.contacto_telefono ||""}
-        />
+        <Cell title="Observaciones" value={pedidoData?.camion?.notas} isFirst />
       </Row>
     </Box>
   </View>

@@ -18,6 +18,7 @@ import { useModal } from "~/context/ModalContext";
 import { useAdministracion } from "~/context/AdministracionContext";
 import { Button, Card } from "flowbite-react";
 import { BadgeStatusCheque } from "~/components/specials/Badges";
+import PedidoInputSearch from "~/components/specials/PedidoInputSearch";
 export default function EditMovimiento({
   props,
 }: {
@@ -133,6 +134,18 @@ export default function EditMovimiento({
             placeholder="Remito, comprobante, etc."
           />
           <div className={`${isEfectivo ? "md:col-span-3" : "md:col-span-4"}`}>
+            <PedidoInputSearch
+              clienteId={form.watch("cliente_id")}
+              onSelect={(pedido) => {
+                form.setValue("pedido_id", pedido.id, {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                });
+              }}
+              pedidoId={form.watch("pedido_id") || ""}
+            />
+          </div>
+          <div className="col-span-full">
             <Input
               label="Concepto"
               {...form.register("concepto")}

@@ -28,7 +28,7 @@ const getResumenColumns = (
       </div>
     ),
     sortable: true,
-    pinned: "left",
+    //pinned: "left",
     minWidth: "250px",
   },
   {
@@ -301,7 +301,7 @@ const getResumenColumns = (
       return isDecimal ? String(total).replace(".", ",") : total;
     },
     minWidth: "110px",
-    pinned: "right",
+    //pinned: "right",
     grow: 0,
     sortable: true,
   },
@@ -319,11 +319,16 @@ export default function Resumen({
   reportesGuardados: Reporte[];
   readOnly?: boolean;
 }) {
-  const { form, onCreate, onUpdate } =
-    useMvtoEmpleado();
+  const { form, onCreate, onUpdate } = useMvtoEmpleado();
   const { openModal } = useModal();
-  const { premios, isLoading, employees, saldoEmpleados, liquidaciones, historial } =
-    useRRHH();
+  const {
+    premios,
+    isLoading,
+    employees,
+    saldoEmpleados,
+    liquidaciones,
+    historial,
+  } = useRRHH();
   const handleOpenPago = (empleado: Employee, mvtoData?: MvtoEmpleados[]) => {
     const movimientosMvto = mvtoData ?? [];
     const primerMvto = movimientosMvto[0];
@@ -458,51 +463,52 @@ export default function Resumen({
     );
   }
   return (
-    <div className="space-y-3">
-      <div className="overflow-x-auto rounded-lg shadow-md">
-        <TableComponent
-          columns={columns}
-          data={resumen}
-          backPath=""
-          isLoading={isLoading}
-          color="yellow"
-          labelButton=""
-          hasActiveColumn={false}
-          storageKey={`liquidacion_${liquidacionId}_resumen`}
-          searchKeys={[
-            "empleado.nombre_completo",
-            "empleado.dni",
-            "empleado.grupo",
-          ]}
-          searchPlaceholder="Buscar por nombre, DNI o grupo"
-          scrollHeightOffset={360}
-          customTheme={{
-            typography: { fontSize: "12px", fontSizeHeader: "13px" },
-            spacing: {
-              rowHeight: "34px",
-              cellPaddingX: "8px",
-            },
-            text: {
-              primary: "#333333",
-            },
-            background: {
-              header: "#FFF9D9",
-            },
-          }}
-          showColumnVisibility
-          pagination={false}
-          message={
-            <div className="flex gap-2 items-center">
-              <span className="text-sm font-bold text-yellow-700 dark:text-yellow-400">
-                Total: {formatCurrency(totalesResumen.total)}
-              </span>
-              <ButtonDownload columns={columns} rows={resumen} nameFile={`${liquidacion?.desde}/${liquidacion?.hasta}-resumen`}/>
-            </div>
-          }
-          pointerOnHover={false}
-          highlightOnHover={false}
-        />
-      </div>
+    <>
+      <TableComponent
+        columns={columns}
+        data={resumen}
+        backPath=""
+        isLoading={isLoading}
+        labelButton=""
+        hasActiveColumn={false}
+        storageKey={`liquidacion_${liquidacionId}_resumen`}
+        searchKeys={[
+          "empleado.nombre_completo",
+          "empleado.dni",
+          "empleado.grupo",
+        ]}
+        searchPlaceholder="Buscar por nombre, DNI o grupo"
+        scrollHeightOffset={360}
+        customTheme={{
+          typography: { fontSize: "12px", fontSizeHeader: "13px" },
+          spacing: {
+            rowHeight: "34px",
+            cellPaddingX: "8px",
+          },
+          text: {
+            primary: "#333333",
+          },
+          background: {
+            header: "#FFF9D9",
+          },
+        }}
+        showColumnVisibility
+        pagination={false}
+        message={
+          <div className="flex gap-2 items-center">
+            <span className="text-sm font-bold text-yellow-700 dark:text-yellow-400">
+              Total: {formatCurrency(totalesResumen.total)}
+            </span>
+            <ButtonDownload
+              columns={columns}
+              rows={resumen}
+              nameFile={`${liquidacion?.desde}/${liquidacion?.hasta}-resumen`}
+            />
+          </div>
+        }
+        pointerOnHover={false}
+        highlightOnHover={false}
+      />
       {resumen.length === 0 && (
         <div className="rounded-lg border-2 border-dashed border-base-300 py-12 text-center dark:border-base-600">
           <p className="text-sm text-base-500 dark:text-base-400">
@@ -510,6 +516,6 @@ export default function Resumen({
           </p>
         </div>
       )}
-    </div>
+    </>
   );
 }

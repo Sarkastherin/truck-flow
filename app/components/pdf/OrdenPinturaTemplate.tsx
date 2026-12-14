@@ -36,7 +36,7 @@ export const OrdenPinturaTemplate: React.FC<OrdenPinturaProps> = ({
           title_responsable="Pintor"
           responsable={responsable}
         />
-        <DatosCamion pedidoData={pedidoData} />
+        <DatosCamion pedidoData={pedidoData} toColocaion={false}/>
         <View>
           <Subtitle>Detalles del color y acabado</Subtitle>
           <View style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -46,15 +46,6 @@ export const OrdenPinturaTemplate: React.FC<OrdenPinturaProps> = ({
               colorZocaloNombre={colorZocaloNombre}
               colorLonaNombre={colorLonaNombre}
             />
-            <Box>
-              <Row isLast>
-                <Cell
-                  title="Observaciones generales"
-                  value={pedidoData?.carroceria?.notas_color}
-                  isFirst
-                />
-              </Row>
-            </Box>
           </View>
         </View>
       </View>

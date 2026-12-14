@@ -216,7 +216,6 @@ export default function Reportes({
         data={resumen}
         backPath=""
         isLoading={isLoading}
-        color="yellow"
         labelButton=""
         hasActiveColumn={false}
         storageKey={`liquidacion_${liquidacionId}_reportes`}

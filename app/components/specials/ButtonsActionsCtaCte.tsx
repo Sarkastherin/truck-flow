@@ -1,7 +1,6 @@
 import { Button } from "flowbite-react";
 import { LuBanknote, LuHandCoins, LuTruck } from "react-icons/lu";
 import type {
-  CtaCte,
   MovimientoFormValues,
   Documento,
 } from "~/types/cuentas-corrientes";
@@ -10,14 +9,25 @@ import { useModal } from "~/context/ModalContext";
 import { useMovimientos } from "~/hooks/useMovimientos";
 import { useEffect, useRef, useState } from "react";
 import type { FileTypeActions } from "../FileInputComponent";
+import { Dropdown, DropdownItem } from "flowbite-react";
+import { TbCashBanknoteMove, TbCashBanknoteMoveBack } from "react-icons/tb";
+import { LuPlus } from "react-icons/lu";
 
 type MovimientoModalConfig = {
   tipoMovimiento: MovimientoFormValues["tipo_movimiento"];
   medioPago?: MovimientoFormValues["medio_pago"];
   isEfectivo?: boolean;
+  labelType: "Deuda"|"Nota de crédito"|"Cheque"|"Efectivo/Transferencia"| "Carrocería"
 };
 
-export default function ButtonsActionsCtaCte({ clienteId }: { clienteId: string }) {
+
+export default function ButtonsActionsCtaCte({
+  clienteId,
+  className = "",
+}: {
+  clienteId: string;
+  className?: string;
+}) {
   const { openModal } = useModal();
   const [files, setFiles] = useState<FileTypeActions<Documento>>({
     add: null,
@@ -35,6 +45,7 @@ export default function ButtonsActionsCtaCte({ clienteId }: { clienteId: string 
     tipoMovimiento,
     medioPago,
     isEfectivo,
+    labelType
   }: MovimientoModalConfig) => {
     const nextFiles = {
       add: null,
@@ -78,13 +89,14 @@ export default function ButtonsActionsCtaCte({ clienteId }: { clienteId: string 
       component: AddMovimiento,
       props: {
         form,
-        title: "Registrar movimiento",
+        title: `Registrar ${labelType}`,
         size: "4xl",
         fieldArrayCheques,
         fieldArrayDocumentos,
         isEfectivo,
         files,
         setFiles,
+        clienteId,
       },
       onSubmit: form.handleSubmit(handleOnCreate),
     });
@@ -93,73 +105,78 @@ export default function ButtonsActionsCtaCte({ clienteId }: { clienteId: string 
     await onCreate(data, filesRef.current.add);
   };
   return (
-    <div className="">
-      <fieldset className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 w-full gap-4 border border-base-300 dark:border-base-600 rounded-lg p-3 bg-white dark:bg-base-800">
-        <legend className="px-2 text-sm font-semibold text-base-700 dark:text-base-300">
-          💳 Registrar movimientos
-        </legend>
-        <Button
-          color="light"
-          onClick={() =>
-            handleMovimientoModal({
-              tipoMovimiento: "deuda",
-              medioPago: "no_aplica",
-            })
-          }
-        >
-          <LuBanknote className="w-5 h-5 mr-2" />
-          Deuda
-        </Button>
-        <Button
-          color="dark"
-          onClick={() =>
-            handleMovimientoModal({
-              tipoMovimiento: "nota_credito",
-              medioPago: "no_aplica",
-            })
-          }
-        >
-          <LuBanknote className="w-5 h-5 mr-2" />
-          Nota de crédito
-        </Button>
-
-        <Button
-          color="green"
-          onClick={() =>
-            handleMovimientoModal({
-              tipoMovimiento: "pago",
-              medioPago: "cheque",
-            })
-          }
-        >
-          <LuBanknote className="w-5 h-5 mr-2" />
-          Cheque
-        </Button>
-        <Button
-          color="blue"
-          onClick={() =>
-            handleMovimientoModal({
-              tipoMovimiento: "pago",
-              isEfectivo: true,
-            })
-          }
-        >
-          <LuHandCoins className="w-5 h-5 mr-2" />
-          Efectivo/Tranferencia
-        </Button>
-        <Button
-          color="yellow"
-          onClick={() =>
-            handleMovimientoModal({
-              tipoMovimiento: "pago",
-              medioPago: "carroceria_usada",
-            })
-          }
-        >
-          <LuTruck className="w-5 h-5 mr-2" />
-          Carrocería
-        </Button>
-      </fieldset>
-    </div>
+    <Dropdown
+      label={
+        <span className="inline-flex items-center gap-2">
+          <LuPlus className="size-4" />
+          Registrar movimiento
+        </span>
+      }
+      dismissOnClick={false}
+      color={"dark"}
+      className={className}
+    >
+      <DropdownItem
+        icon={TbCashBanknoteMove}
+        onClick={() =>
+          handleMovimientoModal({
+            tipoMovimiento: "deuda",
+            medioPago: "no_aplica",
+            labelType: "Deuda"
+          })
+        }
+      >
+        Deuda
+      </DropdownItem>
+      <DropdownItem
+        icon={TbCashBanknoteMoveBack}
+        onClick={() =>
+          handleMovimientoModal({
+            tipoMovimiento: "nota_credito",
+            medioPago: "no_aplica",
+            labelType:"Nota de crédito"
+          })
+        }
+      >
+        Nota de crédito
+      </DropdownItem>
+      <DropdownItem
+        icon={LuBanknote}
+        onClick={() =>
+          handleMovimientoModal({
+            tipoMovimiento: "pago",
+            medioPago: "cheque",
+            labelType: "Cheque"
+          })
+        }
+      >
+        Cheque
+      </DropdownItem>
+      <DropdownItem
+        icon={LuHandCoins}
+        onClick={() =>
+          handleMovimientoModal({
+            tipoMovimiento: "pago",
+            isEfectivo: true,
+            labelType:"Efectivo/Transferencia"
+          })
+        }
+      >
+        {" "}
+        Efectivo/Tranferencia
+      </DropdownItem>
+      <DropdownItem
+        icon={LuTruck}
+        onClick={() =>
+          handleMovimientoModal({
+            tipoMovimiento: "pago",
+            medioPago: "carroceria_usada",
+            labelType:"Carrocería"
+          })
+        }
+      >
+        Carrocería
+      </DropdownItem>
+    </Dropdown>
   );
 }

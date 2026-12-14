@@ -12,7 +12,6 @@ import {
   Select,
   Textarea,
 } from "~/components/InputsForm";
-import FormaPagoForm from "~/forms/FormaPagoForm";
 import type { Pedido, PedidoFormValues } from "~/types/pedido";
 import { useModal } from "~/context/ModalContext";
 import type { SocioComercial } from "~/types/socios";
@@ -20,7 +19,7 @@ import { useConfiguracion } from "~/context/ConfiguracionesContext";
 import { useEffect, useMemo, useState } from "react";
 import { usePedido } from "~/context/PedidoContext";
 import { useNavigate } from "react-router";
-import { statusOptionsPedidos, tipoPedidoOptions } from "~/types/pedido";
+import { statusOptionsPedidos, condicionPedidoOptions } from "~/types/pedido";
 import { LuBanknote } from "react-icons/lu";
 import { SocioComponentForm } from "~/components/specials/SocioComponent";
 import { useFormNavigationBlock } from "~/hooks/useFormNavigationBlock";
@@ -45,7 +44,7 @@ export default function PedidosForm({ data }: { data?: PedidoFormValues }) {
       cliente_id: "",
       vendedor_id: "",
       status: "nuevo",
-      tipo: "nueva",
+      condicion: "nueva",
       fecha_pedido: "",
       fecha_estimada_entrega: "",
       precio: 0,
@@ -237,14 +236,14 @@ export default function PedidosForm({ data }: { data?: PedidoFormValues }) {
                 emptyOption="Seleccione el status"
               />
               <Select
-                label="Tipo de pedido"
-                {...register("tipo", {
+                label="Condición de carrocería"
+                {...register("condicion", {
                   required: "Este campo es requerido",
                 })}
-                error={errors.tipo?.message}
+                error={errors.condicion?.message}
                 requiredField={true}
-                options={tipoPedidoOptions}
-                emptyOption="Tipo de pedido"
+                options={condicionPedidoOptions}
+                emptyOption="Condición"
                 disabled={isEditMode}
               />
             </fieldset>
@@ -253,7 +252,7 @@ export default function PedidosForm({ data }: { data?: PedidoFormValues }) {
       </Accordion>
       <Accordion alwaysOpen>
         <AccordionPanel>
-          <AccordionTitle>Condiciones de pago</AccordionTitle>
+          <AccordionTitle>Condiciones y Precio</AccordionTitle>
           <AccordionContent className="space-y-4">
             <fieldset className="grid sm:grid-cols-2 gap-2">
               <Input
@@ -280,21 +279,6 @@ export default function PedidosForm({ data }: { data?: PedidoFormValues }) {
                 locale="es-AR"
               />
             </fieldset>
-            <FormaPagoForm
-              watchedPrecio={watchedPrecio}
-              watchedFormasPago={watchedFormasPago || []}
-              watchedStatus={watchedStatus}
-              register={register}
-              watch={watch}
-              errors={errors}
-              control={control}
-              append={append}
-              fields={fields}
-              remove={remove}
-              setDeletedIds={setDeletedIds}
-              clienteId={watch("cliente_id")}
-              setValue={setValue}
-            />
           </AccordionContent>
         </AccordionPanel>
       </Accordion>
@@ -311,12 +295,6 @@ export default function PedidosForm({ data }: { data?: PedidoFormValues }) {
         updated_by={data?.updated_by}
       />
       <div className="space-y-2">
-        {!isDraftStatus && !paymentsMatchTotal && (
-          <p className="text-right text-sm text-red-600 dark:text-red-400">
-            Ajusta las formas de pago para que coincidan con el precio total
-            antes de guardar.
-          </p>
-        )}
         <Button type="submit" className="ml-auto block" disabled={false}>
           Guardar pedido
         </Button>

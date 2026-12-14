@@ -39,15 +39,15 @@ const columns: TableColumn<Pedido>[] = [
     filterType: "set",
   },
   {
-    name: "Tipo",
-    selector: (row) => row.tipo,
+    name: "Condición",
+    selector: (row) => row.condicion,
     cell: (row) => (
-      <Badge color={`${row.tipo === "nueva" ? "blue" : "yellow"}`}>
-        {capitalize(row.tipo)}
+      <Badge color={`${row.condicion === "nueva" ? "blue" : "yellow"}`}>
+        {capitalize(row.condicion)}
       </Badge>
     ),
     sortable: true,
-    width: "110px",
+    width: "140px",
     filterable: true,
     filterType: "set",
   },

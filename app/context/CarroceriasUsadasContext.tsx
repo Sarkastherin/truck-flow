@@ -43,8 +43,12 @@ type Response = {
 type CarroceriasUsadasContextType = {
   getCarroceriasUsadasData: () => Promise<void>;
   carroceriasUsadas: CarroceriaUsadaData[] | null;
-  isLoading: boolean
-  createNewCarroceriaUsada: (newCarroceria: CarroceriaUsadaData) => Promise<CrudGlobalResponse & { data: CarroceriaUsadaData | null }>;
+  getCarroceriaUsadaAsigned: (carroceriaUsadaAsignedId: string) => void;
+  carroceriaUsadaAsigned: CarroceriaUsadaData | null;
+  isLoading: boolean;
+  createNewCarroceriaUsada: (
+    newCarroceria: CarroceriaUsadaData,
+  ) => Promise<CrudGlobalResponse & { data: CarroceriaUsadaData | null }>;
   updateCarroceriaUsadaBase: UpdateGlobalMethod<CarroceriaUsadaData>;
   changeStatusCarroceriaUsada: (
     idCarroceriaUsada: string,
@@ -86,15 +90,17 @@ export const CarroceriasUsadasProvider = ({
   const [carroceriasUsadas, setCarroceriasUsadas] = useState<
     CarroceriaUsadaData[] | null
   >(null);
+  const [carroceriaUsadaAsigned, setCarroceriaUsada] =
+    useState<CarroceriaUsadaData | null>(null);
   const [paramsFromSheets, setParamsFromSheets] = useState<{
     headers: HeadersType;
     values: Record<string, SheetCellValue[][]>;
   } | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(false)
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const getCarroceriasUsadasData = useCallback(async () => {
     try {
       if (!socios || socios.length === 0) return;
-      setIsLoading(true)
+      setIsLoading(true);
       const { data, error } = await getAllSheets(SHEET_ID_INVENTARIO, SHEETS);
       if (error) {
         throw new Error(
@@ -149,8 +155,9 @@ export const CarroceriasUsadasProvider = ({
     } catch (error) {
       console.error("Error fetching orders data:", error);
       return;
+    } finally {
+      setIsLoading(false);
     }
-    finally {setIsLoading(false)}
   }, [socios]);
   const generateCarroceriaNumber = () => {
     if (!carroceriasUsadas) {
@@ -170,7 +177,7 @@ export const CarroceriasUsadasProvider = ({
           "No se pudo determinar el último número de carrocería. ",
         );
       }
-      if(!lastCarroceria.numero_carroceria) {
+      if (!lastCarroceria.numero_carroceria) {
         return "USA-0001";
       }
       const lastCarroceriaNumber = parseInt(
@@ -183,7 +190,19 @@ export const CarroceriasUsadasProvider = ({
       return;
     }
   };
-  
+  const getCarroceriaUsadaAsigned = useCallback(
+  (carroceriaUsadaAsignedId: string) => {
+    console.log("ejecutando getCarroceriaUsadaAsigned");
+    if (!carroceriasUsadas) {
+      void getCarroceriasUsadasData();
+      return;
+    }
+    const seleccionada =
+      carroceriasUsadas.find((c) => c.id === carroceriaUsadaAsignedId) ?? null;
+    setCarroceriaUsada(seleccionada);
+  },
+  [carroceriasUsadas, getCarroceriasUsadasData],
+);
   const {
     create: createCarroceriaUsadaBase,
     update: updateCarroceriaUsadaBase,
@@ -195,7 +214,7 @@ export const CarroceriasUsadasProvider = ({
     SHEET_NAMES_INVENTARIO.inventario,
     getCarroceriasUsadasData,
     activeUser!!,
-    "id"
+    "id",
   );
   const createNewCarroceriaUsada = useCallback(
     async (newCarroceria: CarroceriaUsadaData) => {
@@ -208,7 +227,7 @@ export const CarroceriasUsadasProvider = ({
           ...newCarroceria,
           numero_carroceria: numeroCarroceria,
         };
-        const {data, error} = await createCarroceriaUsadaBase(payload);
+        const { data, error } = await createCarroceriaUsadaBase(payload);
         if (error || !data) {
           throw new Error(`Error al crear la nueva carrocería usada: ${error}`);
         }
@@ -228,7 +247,13 @@ export const CarroceriasUsadasProvider = ({
         };
       }
     },
-    [paramsFromSheets, activeUser, getCarroceriasUsadasData, createCarroceriaUsadaBase, carroceriasUsadas],
+    [
+      paramsFromSheets,
+      activeUser,
+      getCarroceriasUsadasData,
+      createCarroceriaUsadaBase,
+      carroceriasUsadas,
+    ],
   );
   const { create: createPrestamoBase, update: updatePrestamoBase } =
     createGlobalEntityCrud<PrestamoCarroceria>(
@@ -239,7 +264,7 @@ export const CarroceriasUsadasProvider = ({
       SHEET_NAMES_INVENTARIO.prestamo,
       getCarroceriasUsadasData,
       activeUser!!,
-      "id"
+      "id",
     );
   const CUDFotos = useCallback(
     async (fotos: Fotos[], deletedIds: string[]) => {
@@ -254,7 +279,7 @@ export const CarroceriasUsadasProvider = ({
         successMessage: "Fotos actualizadas correctamente",
         onGetData: getCarroceriasUsadasData,
         activeUser: activeUser!!,
-        nameColId: "id"
+        nameColId: "id",
       });
     },
     [paramsFromSheets, getCarroceriasUsadasData],
@@ -293,14 +318,16 @@ export const CarroceriasUsadasProvider = ({
     <CarroceriasUsadasContext.Provider
       value={{
         getCarroceriasUsadasData,
+        getCarroceriaUsadaAsigned,
         carroceriasUsadas,
+        carroceriaUsadaAsigned,
         updateCarroceriaUsadaBase,
         changeStatusCarroceriaUsada,
         CUDFotos,
         createPrestamoBase,
         updatePrestamoBase,
         createNewCarroceriaUsada,
-        isLoading
+        isLoading,
       }}
     >
       {children}

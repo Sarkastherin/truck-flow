@@ -2,10 +2,11 @@ import type { CommonTypes } from "./commonTypes";
 import type { SocioComercial } from "./socios";
 import type { TipoDocumento } from "~/components/FileInputComponent";
 import type { PrestamoCarroceria } from "./carroceria-usada";
-export const tipoPedidoOptions = [
-  { value: "nueva", label: "Carrocería nueva" },
-  { value: "usada", label: "Carrocería usada" },
-];
+export const condicionPedidoOptions: { value: CondicionType; label: string }[] =
+  [
+    { value: "nueva", label: "Carrocería nueva" },
+    { value: "usada", label: "Carrocería usada" },
+  ];
 export const formaPagoOptions = [
   { value: "efectivo", label: "Efectivo" },
   { value: "transferencia", label: "Transferencia bancaria" },
@@ -518,7 +519,7 @@ export type Carroceria = CommonTypes & {
   pedido_id: string;
   /* datos generales */
   tipo_carrozado_id: string;
-  nombre?:string
+  nombre?: string;
   largo_int: number | null;
   largo_ext: number | null;
   material: (typeof materialOptions)[number]["value"];
@@ -572,7 +573,7 @@ export type Carroceria = CommonTypes & {
   notas?: string;
   //---
   notas_colocacion?: string;
-  armador?:string
+  armador?: string;
 };
 export type TrabajoChasis = CommonTypes & {
   pedido_id: string;
@@ -583,7 +584,8 @@ export type TipoOrden =
   | "fabricacion"
   | "pintura"
   | "montaje"
-  | "control_carrozado";
+  | "control_carrozado"
+  | "fabricacion_usada";
 export type OrdenesTrabajo = CommonTypes & {
   pedido_id: string;
   tipo_orden: TipoOrden;
@@ -673,12 +675,12 @@ export type Pedido = PedidoCreate & {
   prestamo?: PrestamoCarroceria | null;
   control_carrozado: ControlCarrozado[] | null;
 };
-
+export type CondicionType = "nueva" | "usada";
 export type PedidoCreate = CommonTypes & {
   fecha_pedido: string;
   cliente_id: string;
   vendedor_id: string;
-  tipo: string;
+  condicion: CondicionType;
   numero_pedido: string;
   fecha_estimada_entrega?: string;
   precio: number;
@@ -730,7 +732,7 @@ export type ControlCarrozado = CommonTypes & {
   item_control_id: string;
   revision: number;
   resultado: "ok" | "nc" | "reparo" | null;
-  observaciones?: string
+  observaciones?: string;
 };
 export type DocumentosFormValues = Omit<Documentos, keyof CommonTypes> & {
   id?: string;

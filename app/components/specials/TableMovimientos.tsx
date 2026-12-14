@@ -1,5 +1,4 @@
 import TableComponent from "~/components/TableComponentNew";
-import type { TableColumn } from "react-data-table-component";
 import {
   type MovimientoDetalle,
   type MovimientoFormValues,
@@ -7,13 +6,32 @@ import {
 } from "~/types/cuentas-corrientes";
 import { formatDateUStoES, formatCurrency } from "~/utils/formats";
 import { capitalize } from "~/utils/functions";
-import { LuBanknote, LuFileArchive } from "react-icons/lu";
+import { LuBanknote } from "react-icons/lu";
 import { useModal } from "~/context/ModalContext";
 import EditMovimiento from "../modals/customs/EditMovimiento";
 import { useMovimientos } from "~/hooks/useMovimientos";
 import type { FileTypeActions } from "../FileInputComponent";
 import { useState, useRef, useEffect } from "react";
-const columns: TableColumn<MovimientoDetalle>[] = [
+import type {
+  ExpanderComponentProps,
+  TableColumn,
+} from "react-data-table-component";
+import { usePedido } from "~/context/PedidoContext";
+import { Link } from "react-router";
+import ButtonsActionsCtaCte from "./ButtonsActionsCtaCte";
+import { useSociosComercial } from "~/context/SociosComercialesContext";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeadCell,
+  TableRow,
+} from "flowbite-react";
+import { BadgeStatusCheque } from "~/components/specials/Badges";
+const getColumns = (
+  handleGetPedidoNumber: (pedidoId: string) => string,
+): TableColumn<MovimientoDetalle>[] => [
   {
     name: "Fecha",
     selector: (row) => row.fecha_movimiento,
@@ -82,19 +100,8 @@ const columns: TableColumn<MovimientoDetalle>[] = [
     sortable: true,
   },
   {
-    name: "Doc.",
-    width: "95px",
-    cell: (row) => {
-      if (row.documentos?.length || 0 > 0) {
-        return (
-          <div className={"flex gap-2 text-blue-600 dark:text-blue-400"}>
-            {row.documentos?.length} <LuFileArchive className="w-5 h-5" />
-          </div>
-        );
-      } else {
-        return null;
-      }
-    },
+    name: "Pedido asociado",
+    selector: (row) => handleGetPedidoNumber(row.pedido_id),
   },
 ];
 export default function TableMovimientos({
@@ -102,6 +109,8 @@ export default function TableMovimientos({
 }: {
   movimientos: MovimientoDetalle[];
 }) {
+  const { socios } = useSociosComercial();
+  const { getPedidoNumber } = usePedido();
   const { openModal } = useModal();
   const [files, setFiles] = useState<FileTypeActions<Documento>>({
     add: null,
@@ -148,17 +157,111 @@ export default function TableMovimientos({
   const handleOnUpdate = async (data: MovimientoFormValues) => {
     await onUpdate(data, filesRef.current);
   };
+  const InfoField = ({
+    label,
+    value,
+  }: {
+    label: string;
+    value?: string | number;
+  }) => (
+    <div className="">
+      <span>{label}:</span>
+      <span>{value || "-"}</span>
+    </div>
+  );
+  const ExpandedRow = ({
+    data: row,
+  }: ExpanderComponentProps<MovimientoDetalle>) => {
+    return (
+      <div className="py-4 px-4 border-b border-gray-300 bg-base-100 dark:bg-base-800 text-sm font-mono">
+        <div className="flex gap-2">
+        <p className="font-semibold flex-1">
+          Pedido asociado:{" "}
+          {row.pedido_id ? (
+            <Link
+              title="ir al pedido"
+              to={`/pedidos/${row.pedido_id}`}
+              className="font-normal font-mono underline text-blue-600"
+            >
+              {getPedidoNumber(row.pedido_id)}
+            </Link>
+          ) : (
+            <span className="font-normal">Sin pedido asociado</span>
+          )}
+        </p>
+        <p className="col-span-3 font-semibold flex-2">
+          Concepto:{" "}
+          <span className="font-normal">{row.concepto || "Sin concepto"}</span>
+        </p></div>
+        {row.cheques && row.cheques?.length > 0 && (
+          <div className="col-span-full mt-4">
+            <h6 className="font-semibold text-lg mb-2">Cheques:</h6>
+            <Table>
+              <colgroup>
+                <col className="w-[1%]" />
+                <col className="w-[1%]" />
+                <col className="w-[1%]" />
+                <col className="w-[14%]" />
+                <col className="w-[1%]" />
+                <col />
+                <col className="w-[1%]" />
+              </colgroup>
+              <TableHead>
+                <TableRow>
+                  <TableHeadCell className="bg-primary-200/70 dark:bg-primary-800/50 dark:text-white ">Tipo</TableHeadCell>
+                  <TableHeadCell className="bg-primary-200/70 dark:bg-primary-800/50 dark:text-white ">Banco</TableHeadCell>
+                  <TableHeadCell className="bg-primary-200/70 dark:bg-primary-800/50 dark:text-white ">Número</TableHeadCell>
+                  <TableHeadCell className="bg-primary-200/70 dark:bg-primary-800/50 dark:text-white ">Fecha de cobro</TableHeadCell>
+                  <TableHeadCell className="bg-primary-200/70 dark:bg-primary-800/50 dark:text-white ">Importe</TableHeadCell>
+                  <TableHeadCell className="bg-primary-200/70 dark:bg-primary-800/50 dark:text-white ">Destino</TableHeadCell>
+                  <TableHeadCell className="bg-primary-200/70 dark:bg-primary-800/50 dark:text-white ">Status</TableHeadCell>
+                </TableRow>
+              </TableHead>
+              <TableBody className="tracking-tighter">
+                {row.cheques.map((cheque) => (
+                  <TableRow className="border-b border-dashed border-gray-400" key={cheque.id}>
+                    <TableCell className="px-4 py-2 text-base-700 dark:text-base-300">{cheque.tipo}</TableCell>
+                    <TableCell  className="px-4 py-2 text-base-700 dark:text-base-300">{cheque.banco}</TableCell>
+                    <TableCell  className="px-4 py-2 text-base-700 dark:text-base-300">{cheque.numero}</TableCell>
+                    <TableCell  className="px-4 py-2 text-base-700 dark:text-base-300">{cheque.fecha_cobro}</TableCell>
+                    <TableCell  className="px-4 py-2 text-base-700 dark:text-base-300">{formatCurrency(cheque.importe)}</TableCell>
+                    <TableCell  className="px-4 py-2 text-base-700 dark:text-base-300">
+                      {socios.find((soc) => soc.id === cheque.proveedor_id)
+                        ?.razon_social || "-"}
+                    </TableCell>
+                    <TableCell  className="px-4 py-2 text-base-700 dark:text-base-300"><BadgeStatusCheque status={cheque.status}/></TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </div>
+    );
+  };
+  const handleGetPedidoNumber = (pedidoId: string) => {
+    return getPedidoNumber(pedidoId);
+  };
+  const columns = getColumns(handleGetPedidoNumber);
   return (
     <TableComponent
       columns={columns}
       data={movimientos}
       isLoading={false}
       labelButton=""
-      title={"Movimientos"}
-      scrollHeightOffset={570}
+      title={""}
+      message={
+        <ButtonsActionsCtaCte
+          clienteId={movimientos[0].cliente_id || ""}
+          className="w-full sm:w-auto"
+        />
+      }
+      scrollHeightOffset={390}
       searchKeys={["tipo_movimiento", "origen", "medio_pago"]}
       searchPlaceholder="Buscar por Tipo de movimiento, origen o medio de pago"
       onRowClicked={handleRowClick}
+      expandableRows
+      expandableRowsComponent={ExpandedRow}
     />
   );
 }

@@ -22,8 +22,8 @@ import {
   LuTriangleAlert,
   LuArchiveX,
 } from "react-icons/lu";
-import { FaFilePdf } from "react-icons/fa6";
-import { TfiReload } from "react-icons/tfi";
+import { FaFilePdf, FaGoogleDrive, FaWhatsapp } from "react-icons/fa6";
+import { TfiReload, TfiShare } from "react-icons/tfi";
 import { Link } from "react-router";
 import type { IconType } from "react-icons";
 import { OrdenMontajeTemplate } from "~/components/pdf/OrdenMontajeTemplate";
@@ -31,6 +31,8 @@ import { ControlCarrozadoTemplate } from "~/components/pdf/ControlCarrozadoTempl
 import type { ControlCarrozado } from "~/types/configuraciones";
 import { BadgeStatusOT } from "~/components/specials/Badges";
 import { mergePDFs } from "~/utils/pdfMerge";
+import { OrdenFabricacionUsadoTemplate } from "~/components/pdf/OrdenFabricacionUsadoTemplate";
+import { useCarroceriasUsadas } from "~/context/CarroceriasUsadasContext";
 type ModalStep = {
   type:
     | "form"
@@ -56,6 +58,17 @@ export default function OrdenTrabajoModal({
   order: OrdenesTrabajo | undefined;
   controlCarrozado: ControlCarrozado[];
 }) {
+  const { getCarroceriaUsadaAsigned, carroceriaUsadaAsigned } =
+    useCarroceriasUsadas();
+  useEffect(() => {
+    if (!carroceriaUsadaAsigned && pedido.carroceria_usada_id) {
+      getCarroceriaUsadaAsigned(pedido.carroceria_usada_id);
+    }
+  }, [
+    carroceriaUsadaAsigned,
+    pedido.carroceria_usada_id,
+    getCarroceriaUsadaAsigned,
+  ]);
   const { createNewOrdenTrabajo, deleteOrdenTrabajo, closeOrdenTrabajo } =
     usePedido();
   const [step, setStep] = useState<ModalStep>({
@@ -66,21 +79,24 @@ export default function OrdenTrabajoModal({
     armadoresOptions,
     pintoresOptions,
     montadoresOptions,
-    carrozados,
     puertasTraseras,
     colores,
     trabajosChasis,
-    getCarrozadoNombre
+    vendedoresOptions,
+    getCarrozadoNombre,
   } = useConfiguracion();
 
   const [responsable, setResponsable] = useState({ id: "", nombre: "" });
   const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [pdfDrive, setPdfDrive] = useState<string | null>(null);
   const [formData, setFormData] = useState<Partial<OrdenesTrabajoFormValues>>(
     {},
   );
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
-  const carrozadoNombre = getCarrozadoNombre(pedido.carroceria?.tipo_carrozado_id)
+  const carrozadoNombre = getCarrozadoNombre(
+    pedido.carroceria?.tipo_carrozado_id,
+  );
   const puertaTraseraNombre = useMemo(() => {
     return (
       puertasTraseras.find((p) => p.id === pedido.carroceria?.puerta_trasera_id)
@@ -127,6 +143,25 @@ export default function OrdenTrabajoModal({
           colorCarrozadoNombre,
           colorZocaloNombre,
           colorLonaNombre,
+        },
+      },
+      cargo: "armador",
+      nextStatus: "en_produccion",
+    },
+    fabricacion_usada: {
+      responsableOptions: armadoresOptions,
+      templatePDF: {
+        template: OrdenFabricacionUsadoTemplate,
+        props: {
+          pedidoData: pedido,
+          carroceriaAsigned: carroceriaUsadaAsigned,
+          responsable: responsable.nombre,
+          carrozadoNombre,
+          puertaTraseraNombre,
+          colorCarrozadoNombre,
+          colorZocaloNombre,
+          colorLonaNombre,
+          trabajosChasis,
         },
       },
       cargo: "armador",
@@ -322,7 +357,7 @@ export default function OrdenTrabajoModal({
       responsable_nombre: responsable.nombre,
       status: "generada",
     };
-    const { error } = await createNewOrdenTrabajo(
+    const { error, data } = await createNewOrdenTrabajo(
       newOrdenTrabajo as OrdenesTrabajo,
       pdfBlob,
       fileName,
@@ -333,12 +368,13 @@ export default function OrdenTrabajoModal({
         type: "error",
         message: `Error al guardar ${titles.sing.toLowerCase()}.`,
       });
-    } else {
-      setStep({
-        type: "success",
-        message: `${titles.sing} guardada correctamente.`,
-      });
+      return null;
     }
+    setStep({
+      type: "success",
+      message: `${titles.sing} guardada correctamente.`,
+    });
+    if (data?.url_archivo) setPdfDrive(data?.url_archivo);
   };
   const generateFileName = (tipo: TipoOrden, numeroPedido?: string): string => {
     const now = new Date();
@@ -456,6 +492,9 @@ export default function OrdenTrabajoModal({
       </div>
     );
   };
+  const vendedor = useMemo(() => {
+    return vendedoresOptions.find((vend) => vend.value === pedido.vendedor_id);
+  }, [vendedoresOptions]);
   return (
     <div className="space-y-4">
       {step.type === "form" && (
@@ -533,15 +572,27 @@ export default function OrdenTrabajoModal({
                 </div>
               </div>
               <div className="flex flex-col gap-2">
+                {vendedor && vendedor.telefono && (
+                  <Button
+                    as={Link}
+                    to={`https://wa.me/${vendedor.telefono}?text=${encodeURIComponent(`${pedido.numero_pedido}-${pedido.cliente.razon_social} ${order?.url_archivo}`)}`}
+                    color={"green"}
+                    target="_blank"
+                  >
+                    <FaWhatsapp className="me-2" /> Compartir con{" "}
+                    {vendedor.label}
+                  </Button>
+                )}
                 <Button
                   size="sm"
                   as={Link}
                   to={order?.url_archivo || "#"}
                   target="_blank"
-                  color={"pdf"}
+                  color={"red"}
                 >
                   <FaFilePdf className="size-3.5 mr-1" /> Ver orden
                 </Button>
+
                 {order?.status !== "completada" && (
                   <Button
                     color={"light"}
@@ -555,6 +606,11 @@ export default function OrdenTrabajoModal({
                 )}
               </div>
             </div>
+            {vendedor && !vendedor.telefono && (
+              <p className="text-red-600 text-sm font-semibold">
+                El vendedor no tiene asignado número de telefono para compartir
+              </p>
+            )}
             {order?.status === "generada" && (
               <>
                 <div className="border-t border-base-300/60 dark:border-base-700/30" />
@@ -672,7 +728,7 @@ export default function OrdenTrabajoModal({
           <p className="text-sm text-base-600 dark:text-base-300">
             {step.message || "Operación realizada correctamente."}
           </p>
-          {pdfUrl && (
+          {!pdfDrive && pdfUrl && (
             <a
               href={pdfUrl}
               target="_blank"
@@ -681,6 +737,44 @@ export default function OrdenTrabajoModal({
             >
               Ver {titles.sing.toLowerCase()}
             </a>
+          )}
+          {pdfDrive && (
+            <>
+              {vendedor && (
+                <>
+                  {vendedor.telefono ? (
+                    <div className="flex items-center justify-center w-full mt-4">
+                      <Button
+                        as={Link}
+                        to={`https://wa.me/${vendedor.telefono}?text=${encodeURIComponent(`${pedido.numero_pedido}-${pedido.cliente.razon_social} ${pdfDrive}`)}`}
+                        color={"green"}
+                        target="_blank"
+                      >
+                        <FaWhatsapp className="me-2" /> Compartir con{" "}
+                        {vendedor.label}
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="py-4 flex flex-col gap-4 items-center">
+                      <p className="text-red-600">
+                        El vendedor no tiene asignado número de telefono para
+                        compartir
+                      </p>
+                      <Button
+                        className="w-fit"
+                        as={Link}
+                        to={pdfDrive}
+                        color={"light"}
+                        target="_blank"
+                      >
+                        <FaGoogleDrive className="me-2" /> Abrir documento desde
+                        Drive.
+                      </Button>
+                    </div>
+                  )}
+                </>
+              )}
+            </>
           )}
         </div>
       )}

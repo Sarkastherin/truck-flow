@@ -314,7 +314,7 @@ export default function ReportesEmpleadoModal({
             className="grid grid-cols-1 gap-4"
             disabled={readOnly}
           >
-            <div className="relative overflow-x-auto rounded-lg shadow-md" style={{ minHeight: "calc(100vh - 400px" }}>
+            <div className="rounded-lg shadow-md" style={{ minHeight: "calc(100vh - 400px" }}>
               <Table>
                 <colgroup>
                   <col className="" />

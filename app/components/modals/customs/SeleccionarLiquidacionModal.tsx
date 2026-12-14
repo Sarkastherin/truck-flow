@@ -39,10 +39,13 @@ export function SeleccionarLiquidacionModal({
   useEffect(() => {
     if (!liquidaciones) {
       void getSueldosData();
-    } 
-    else {
+    } else {
       setIsLoading(false);
-      setFilteredData(data.filter((liq) => !estaFinalizada(liq)));
+      const newData = data.filter((liq) => !estaFinalizada(liq));
+      const ordenados = [...newData].sort(
+        (a, b) => new Date(b.desde).getTime() - new Date(a.desde).getTime(),
+      );
+      setFilteredData(ordenados);
     }
   }, [getSueldosData, liquidaciones, data]);
   const handleSearch = (value: string) => {

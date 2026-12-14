@@ -211,7 +211,6 @@ export const ControlCarrozadoTemplate: React.FC<
           <View
             style={{
               fontSize: 10,
-              fontFamily: "Helvetica",
               border: "1px solid #ccc",
               borderRadius: 4,
               height: 70,

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { PedidoFormValues } from "~/types/pedido";
 import { Card } from "flowbite-react";
 import { useCarroceriasUsadas } from "~/context/CarroceriasUsadasContext";
@@ -8,58 +8,59 @@ export default function CardCarroceriaUsadaAsigned({
 }: {
   pedido: PedidoFormValues;
 }) {
-  const { carroceriasUsadas, getCarroceriasUsadasData } =
+  const { getCarroceriaUsadaAsigned, carroceriaUsadaAsigned } =
     useCarroceriasUsadas();
   useEffect(() => {
-    if (!carroceriasUsadas) getCarroceriasUsadasData();
-  }, [carroceriasUsadas]);
-  if (!pedido.carroceria_usada || !carroceriasUsadas) return null;
+    if (!carroceriaUsadaAsigned && pedido.carroceria_usada_id) {
+      getCarroceriaUsadaAsigned(pedido.carroceria_usada_id);
+    }
+  }, [
+    carroceriaUsadaAsigned,
+    pedido.carroceria_usada_id,
+    getCarroceriaUsadaAsigned,
+  ]);
 
-  const carroceriaUsada = carroceriasUsadas.find(
-    (c) => c.id === pedido.carroceria_usada_id,
-  );
-  if (!carroceriaUsada) return null;
   const [collapse, setCollapse] = useState(true);
   const caracteristicasFields = [
-    { label: "Color", value: carroceriaUsada?.color },
+    { label: "Color", value: carroceriaUsadaAsigned?.color },
     {
       label: "Marca de carrocería",
-      value: carroceriaUsada?.marca_carroceria,
+      value: carroceriaUsadaAsigned?.marca_carroceria,
     },
     {
       label: "Año de fabricación",
-      value: carroceriaUsada?.anno_fabricacion,
+      value: carroceriaUsadaAsigned?.anno_fabricacion,
     },
-    { label: "Material", value: carroceriaUsada?.material },
+    { label: "Material", value: carroceriaUsadaAsigned?.material },
 
-    { label: "Largo", value: carroceriaUsada?.largo },
-    { label: "Ancho", value: carroceriaUsada?.ancho },
-    { label: "Alto", value: carroceriaUsada?.alto },
-    { label: "Altura de baranda", value: carroceriaUsada?.alt_baranda },
+    { label: "Largo", value: carroceriaUsadaAsigned?.largo },
+    { label: "Ancho", value: carroceriaUsadaAsigned?.ancho },
+    { label: "Alto", value: carroceriaUsadaAsigned?.alto },
+    { label: "Altura de baranda", value: carroceriaUsadaAsigned?.alt_baranda },
     {
       label: "Puertas por lado",
-      value: carroceriaUsada?.ptas_por_lado,
+      value: carroceriaUsadaAsigned?.ptas_por_lado,
     },
     {
       label: "Arcos por puerta",
-      value: carroceriaUsada?.arcos_por_puerta,
+      value: carroceriaUsadaAsigned?.arcos_por_puerta,
     },
-    { label: "Tipo de arcos", value: carroceriaUsada?.tipos_arcos },
+    { label: "Tipo de arcos", value: carroceriaUsadaAsigned?.tipos_arcos },
     {
       label: "Puertas traseras",
-      value: carroceriaUsada?.puerta_trasera,
+      value: carroceriaUsadaAsigned?.puerta_trasera,
     },
     {
       label: "Líneas de refuerzo",
-      value: carroceriaUsada?.lineas_refuerzo,
+      value: carroceriaUsadaAsigned?.lineas_refuerzo,
     },
-    { label: "Tipo zócalo", value: carroceriaUsada?.tipo_zocalo },
-    { label: "Tipo piso", value: carroceriaUsada?.tipo_piso },
+    { label: "Tipo zócalo", value: carroceriaUsadaAsigned?.tipo_zocalo },
+    { label: "Tipo piso", value: carroceriaUsadaAsigned?.tipo_piso },
     {
       label: "Corte en guardabarro",
       value:
-        typeof carroceriaUsada?.corte_guardabarros === "boolean"
-          ? carroceriaUsada?.corte_guardabarros
+        typeof carroceriaUsadaAsigned?.corte_guardabarros === "boolean"
+          ? carroceriaUsadaAsigned?.corte_guardabarros
             ? "Sí"
             : "No"
           : undefined,
@@ -67,23 +68,23 @@ export default function CardCarroceriaUsadaAsigned({
     {
       label: "Cumbreras",
       value:
-        typeof carroceriaUsada?.cumbreras === "boolean"
-          ? carroceriaUsada?.cumbreras
+        typeof carroceriaUsadaAsigned?.cumbreras === "boolean"
+          ? carroceriaUsadaAsigned?.cumbreras
             ? "Sí"
             : "No"
           : undefined,
     },
     {
       label: "Condición",
-      value: carroceriaUsada?.condicion,
+      value: carroceriaUsadaAsigned?.condicion,
       customRender: true,
     },
     // Cuchetin
     {
       label: "Cuchetin",
       value:
-        typeof carroceriaUsada?.cuchetin === "boolean"
-          ? carroceriaUsada?.cuchetin
+        typeof carroceriaUsadaAsigned?.cuchetin === "boolean"
+          ? carroceriaUsadaAsigned?.cuchetin
             ? "Sí"
             : "No"
           : undefined,
@@ -91,30 +92,30 @@ export default function CardCarroceriaUsadaAsigned({
     },
     {
       label: "Medida cuchetin",
-      value: carroceriaUsada?.med_cuchetin,
+      value: carroceriaUsadaAsigned?.med_cuchetin,
       customRender: true,
     },
     {
       label: "Altura puerta cuchetin",
-      value: carroceriaUsada?.alt_pta_cuchetin,
+      value: carroceriaUsadaAsigned?.alt_pta_cuchetin,
       customRender: true,
     },
     {
       label: "Altura techo cuchetin",
-      value: carroceriaUsada?.alt_techo_cuchetin,
+      value: carroceriaUsadaAsigned?.alt_techo_cuchetin,
       customRender: true,
     },
     {
       label: "Notas cuchetin",
-      value: carroceriaUsada?.notas_cuchetin,
+      value: carroceriaUsadaAsigned?.notas_cuchetin,
       customRender: true,
     },
     // Accesorios
     {
       label: "Guardabarros",
       value:
-        typeof carroceriaUsada?.guardabarros === "boolean"
-          ? carroceriaUsada?.guardabarros
+        typeof carroceriaUsadaAsigned?.guardabarros === "boolean"
+          ? carroceriaUsadaAsigned?.guardabarros
             ? "Sí"
             : "No"
           : undefined,
@@ -122,54 +123,54 @@ export default function CardCarroceriaUsadaAsigned({
     {
       label: "Depósito agua",
       value:
-        typeof carroceriaUsada?.dep_agua === "boolean"
-          ? carroceriaUsada?.dep_agua
+        typeof carroceriaUsadaAsigned?.dep_agua === "boolean"
+          ? carroceriaUsadaAsigned?.dep_agua
             ? "Sí"
             : "No"
           : undefined,
     },
     {
       label: "Ubicación depósito agua",
-      value: carroceriaUsada?.ubicacion_dep_agua,
+      value: carroceriaUsadaAsigned?.ubicacion_dep_agua,
     },
     {
       label: "Cintas reflectivas",
-      value: carroceriaUsada?.cintas_reflectivas,
+      value: carroceriaUsadaAsigned?.cintas_reflectivas,
     },
     // Boquillas
-    { label: "Boquillas", value: carroceriaUsada?.boquillas },
-    { label: "Tipo boquillas", value: carroceriaUsada?.tipo_boquillas },
+    { label: "Boquillas", value: carroceriaUsadaAsigned?.boquillas },
+    { label: "Tipo boquillas", value: carroceriaUsadaAsigned?.tipo_boquillas },
 
     // Cajón herramientas
     {
       label: "Medida cajón herramientas",
-      value: carroceriaUsada?.med_cajon_herramientas,
+      value: carroceriaUsadaAsigned?.med_cajon_herramientas,
     },
     {
       label: "Ubicación cajón herramientas",
-      value: carroceriaUsada?.ubicacion_cajon_herramientas,
+      value: carroceriaUsadaAsigned?.ubicacion_cajon_herramientas,
     },
     // Alargues
     {
       label: "Alargue tipo 1",
-      value: carroceriaUsada?.alargue_tipo_1,
+      value: carroceriaUsadaAsigned?.alargue_tipo_1,
       customRender: true,
     },
     {
       label: "Cantidad alargue 1",
-      value: carroceriaUsada?.cant_alargue_1,
+      value: carroceriaUsadaAsigned?.cant_alargue_1,
       customRender: true,
     },
     {
       label: "Medida alargue 1",
-      value: carroceriaUsada?.med_alargue_1,
+      value: carroceriaUsadaAsigned?.med_alargue_1,
       customRender: true,
     },
     {
       label: "Quiebre alargue 1",
       value:
-        typeof carroceriaUsada?.quiebre_alargue_1 === "boolean"
-          ? carroceriaUsada?.quiebre_alargue_1
+        typeof carroceriaUsadaAsigned?.quiebre_alargue_1 === "boolean"
+          ? carroceriaUsadaAsigned?.quiebre_alargue_1
             ? "Sí"
             : "No"
           : undefined,
@@ -177,24 +178,24 @@ export default function CardCarroceriaUsadaAsigned({
     },
     {
       label: "Alargue tipo 2",
-      value: carroceriaUsada?.alargue_tipo_2,
+      value: carroceriaUsadaAsigned?.alargue_tipo_2,
       customRender: true,
     },
     {
       label: "Cantidad alargue 2",
-      value: carroceriaUsada?.cant_alargue_2,
+      value: carroceriaUsadaAsigned?.cant_alargue_2,
       customRender: true,
     },
     {
       label: "Medida alargue 2",
-      value: carroceriaUsada?.med_alargue_2,
+      value: carroceriaUsadaAsigned?.med_alargue_2,
       customRender: true,
     },
     {
       label: "Quiebre alargue 2",
       value:
-        typeof carroceriaUsada?.quiebre_alargue_2 === "boolean"
-          ? carroceriaUsada?.quiebre_alargue_2
+        typeof carroceriaUsadaAsigned?.quiebre_alargue_2 === "boolean"
+          ? carroceriaUsadaAsigned?.quiebre_alargue_2
             ? "Sí"
             : "No"
           : undefined,
@@ -203,27 +204,27 @@ export default function CardCarroceriaUsadaAsigned({
     // Observaciones
     {
       label: "Observaciones",
-      value: carroceriaUsada?.notas,
+      value: carroceriaUsadaAsigned?.notas,
       customRender: true,
     },
     // Datos del camión
     /* Larguero */
     {
       label: "Larguero",
-      value: carroceriaUsada?.tipo_larguero,
+      value: carroceriaUsadaAsigned?.tipo_larguero,
     },
     {
       label: "Medida de larguero",
-      value: carroceriaUsada?.med_larguero,
+      value: carroceriaUsadaAsigned?.med_larguero,
     },
     {
       label: "Marca camión",
-      value: carroceriaUsada?.marca_camion,
+      value: carroceriaUsadaAsigned?.marca_camion,
       customRender: true,
     },
     {
       label: "Modelo camión",
-      value: carroceriaUsada?.modelo_camion,
+      value: carroceriaUsadaAsigned?.modelo_camion,
       customRender: true,
     },
   ];
@@ -247,7 +248,9 @@ export default function CardCarroceriaUsadaAsigned({
       ) : null}
     </>
   );
-
+  if (!carroceriaUsadaAsigned) {
+    return <div>No hay carroceria cargada</div>;
+  }
   return (
     <Card className="w-full mx-auto mt-4 shadow-lg border border-primary-200 bg-white dark:bg-base-800">
       <div className="flex flex-col md:flex-row md:justify-between md:items-end mb-4 gap-2">
@@ -256,7 +259,7 @@ export default function CardCarroceriaUsadaAsigned({
             Tipo de carrozado
           </p>
           <h2 className="text-2xl font-bold text-base-700 dark:text-white">
-            {carroceriaUsada.tipo_carrozado || "-"}
+            {carroceriaUsadaAsigned.tipo_carrozado || "-"}
           </h2>
         </div>
         <div>
@@ -285,83 +288,91 @@ export default function CardCarroceriaUsadaAsigned({
         <p className="col-span-full border-t border-base-300 pt-2 text-xs tracking-widest uppercase text-base-500 dark:text-base-400 font-semibold">
           Cuchetín
         </p>
-        {carroceriaUsada.cuchetin ? null : (
+        {carroceriaUsadaAsigned.cuchetin ? null : (
           <p className="text-sm text-base-500 dark:text-base-400">
             No hay cuchetín agregado.
           </p>
         )}
-        {carroceriaUsada.cuchetin && (
+        {carroceriaUsadaAsigned.cuchetin && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             <InfoField
               label="Medida"
-              value={`${carroceriaUsada.med_cuchetin} mm`}
+              value={`${carroceriaUsadaAsigned.med_cuchetin} mm`}
             />
             <InfoField
               label="Altura puerta"
-              value={`${carroceriaUsada.alt_pta_cuchetin} mm`}
+              value={`${carroceriaUsadaAsigned.alt_pta_cuchetin} mm`}
             />
             <InfoField
               label="Altura techo"
-              value={`${carroceriaUsada.alt_techo_cuchetin} mm`}
+              value={`${carroceriaUsadaAsigned.alt_techo_cuchetin} mm`}
             />
           </div>
         )}
         <p className="col-span-full border-t border-base-300 pt-2 text-xs tracking-widest uppercase text-base-500 dark:text-base-400 font-semibold">
           Alargues
         </p>
-        {carroceriaUsada.alargue_tipo_1 ||
-        carroceriaUsada.alargue_tipo_2 ? null : (
+        {carroceriaUsadaAsigned.alargue_tipo_1 ||
+        carroceriaUsadaAsigned.alargue_tipo_2 ? null : (
           <p className="text-sm text-base-500 dark:text-base-400">
             No hay alargues agregados.
           </p>
         )}
-        {(carroceriaUsada.alargue_tipo_1 || carroceriaUsada.alargue_tipo_2) && (
+        {(carroceriaUsadaAsigned.alargue_tipo_1 ||
+          carroceriaUsadaAsigned.alargue_tipo_2) && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <InfoField
               label="Baranda a cumbrera"
-              value={`${carroceriaUsada.cant_alargue_1} x ${carroceriaUsada.med_alargue_1} mm${carroceriaUsada.quiebre_alargue_1 ? " (con quiebre)" : ""}`}
+              value={`${carroceriaUsadaAsigned.cant_alargue_1} x ${carroceriaUsadaAsigned.med_alargue_1} mm${carroceriaUsadaAsigned.quiebre_alargue_1 ? " (con quiebre)" : ""}`}
             />
             <InfoField
               label="Sobre cumbrera"
-              value={`${carroceriaUsada.cant_alargue_2} x ${carroceriaUsada.med_alargue_2} mm${carroceriaUsada.quiebre_alargue_2 ? " (con quiebre)" : ""}`}
+              value={`${carroceriaUsadaAsigned.cant_alargue_2} x ${carroceriaUsadaAsigned.med_alargue_2} mm${carroceriaUsadaAsigned.quiebre_alargue_2 ? " (con quiebre)" : ""}`}
             />
           </div>
         )}
-        {carroceriaUsada.condicion && (
+        {carroceriaUsadaAsigned.condicion && (
           <div className="col-span-full">
             {/* Condición */}
-            <InfoField label="Condición" value={carroceriaUsada.condicion} />
+            <InfoField
+              label="Condición"
+              value={carroceriaUsadaAsigned.condicion}
+            />
           </div>
         )}
-        {carroceriaUsada.notas && (
+        {carroceriaUsadaAsigned.notas && (
           <div className="col-span-full">
             {/* Observaciones */}
-            <InfoField label="Observaciones" value={carroceriaUsada.notas} />
+            <InfoField
+              label="Observaciones"
+              value={carroceriaUsadaAsigned.notas}
+            />
           </div>
         )}
         <p className="border-t border-base-300 pt-2 text-xs tracking-widest uppercase text-base-500 dark:text-base-400 font-semibold">
           Datos del camión donde estaba instalada:
         </p>
-        {carroceriaUsada.marca_camion ||
-        carroceriaUsada.modelo_camion ? null : (
+        {carroceriaUsadaAsigned.marca_camion ||
+        carroceriaUsadaAsigned.modelo_camion ? null : (
           <p className="text-sm text-base-500 dark:text-base-400">
             No hay datos del camión donde estaba instalada esta carrocería.
           </p>
         )}
-        {(carroceriaUsada.marca_camion || carroceriaUsada.modelo_camion) && (
+        {(carroceriaUsadaAsigned.marca_camion ||
+          carroceriaUsadaAsigned.modelo_camion) && (
           <div className="grid grid-cols-3 gap-2">
             <InfoField
               label="Marca camión"
-              value={carroceriaUsada.marca_camion}
+              value={carroceriaUsadaAsigned.marca_camion}
             />
             <InfoField
               label="Modelo camión"
-              value={carroceriaUsada.modelo_camion}
+              value={carroceriaUsadaAsigned.modelo_camion}
             />
           </div>
         )}
         <NavLink
-          to={`/carrocerias-usadas/${carroceriaUsada.id}`}
+          to={`/carrocerias-usadas/${carroceriaUsadaAsigned.id}`}
           className="mt-4 inline-block text-sm text-primary-700 dark:text-primary-300 underline"
         >
           Ir al registro de esta carrocería usada

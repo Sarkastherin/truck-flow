@@ -52,15 +52,15 @@ export default function CuchetinForm<T extends FieldValues & CuchetinFields>({
     });
 
     if (!checked) {
-      setValue("med_cuchetin" as Path<T>, null as PathValue<T, Path<T>>, {
+      setValue("med_cuchetin" as Path<T>, 0 as PathValue<T, Path<T>>, {
         shouldDirty: true,
         shouldValidate: true,
       });
-      setValue("alt_pta_cuchetin" as Path<T>, null as PathValue<T, Path<T>>, {
+      setValue("alt_pta_cuchetin" as Path<T>, 0 as PathValue<T, Path<T>>, {
         shouldDirty: true,
         shouldValidate: true,
       });
-      setValue("alt_techo_cuchetin" as Path<T>, null as PathValue<T, Path<T>>, {
+      setValue("alt_techo_cuchetin" as Path<T>, 0 as PathValue<T, Path<T>>, {
         shouldDirty: true,
         shouldValidate: true,
       });

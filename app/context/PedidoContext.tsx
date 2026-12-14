@@ -62,6 +62,8 @@ type ResponseWithData = Response & {
 
 type PedidoContextType = {
   getPedidosData: () => Promise<void>;
+  getPedidoLabel: (pedidoId: string) => string;
+  getPedidoNumber: (pedidoId: string) => string;
   isReady: boolean;
   isLoading: boolean;
   pedidos: Pedido[] | null;
@@ -110,7 +112,12 @@ type PedidoContextType = {
     file: File | Blob,
     fileName: string,
     nextStatus: string,
-  ) => Promise<Response>;
+  ) => Promise<{
+    data: OrdenesTrabajo | null;
+    error: string | null;
+    success: boolean;
+    message: string | null;
+  }>;
   deleteOrdenTrabajo: (
     idOrdenTrabajo: string,
     numeroPedido: string,
@@ -304,6 +311,16 @@ export const PedidosProvider = ({
       setIsLoading(false);
     }
   }, [socios, carroceriasUsadas]);
+  const getPedidoLabel = (pedidoId: string) => {
+    const pedido = (pedidos ?? []).find((p) => String(p.id) === pedidoId);
+    if (!pedido) return pedidoId;
+    return `${pedido.numero_pedido} — ${pedido.cliente?.razon_social ?? "Sin cliente"}`;
+  };
+  const getPedidoNumber = (pedidoId: string) => {
+    const pedido = (pedidos ?? []).find((p) => String(p.id) === pedidoId);
+    if (!pedido) return pedidoId;
+    return `${pedido.numero_pedido}`;
+  };
   const generatePedidoNumber = () => {
     if (!pedidos) {
       return;
@@ -893,7 +910,8 @@ export const PedidosProvider = ({
           ...newOrdenTrabajo,
           url_archivo: data.url,
         };
-        const { error } = await createOrdenTrabajoBase(payloadOrdenTrabajo);
+        const { error, data: dataCreated } =
+          await createOrdenTrabajoBase(payloadOrdenTrabajo);
 
         if (error) {
           throw new Error(error);
@@ -903,6 +921,7 @@ export const PedidosProvider = ({
 
         await getPedidosData();
         return {
+          data: dataCreated,
           success: true,
           message: "Orden de trabajo creada exitosamente",
           error: null,
@@ -910,6 +929,7 @@ export const PedidosProvider = ({
       } catch (error) {
         console.error("Error al crear una nueva orden de trabajo:", error);
         return {
+          data: null,
           success: false,
           message: "Error al crear la orden de trabajo",
           error: error instanceof Error ? error.message : String(error),
@@ -1166,6 +1186,8 @@ export const PedidosProvider = ({
     <PedidoContext.Provider
       value={{
         getPedidosData,
+        getPedidoLabel,
+        getPedidoNumber,
         pedidos,
         createNewPedido,
         updatePedido,

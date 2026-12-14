@@ -18,6 +18,7 @@ export type Personal = CommonTypes & {
   nombre: string;
   apellido: string;
   sector: string;
+  telefono?:string
 };
 export type ItemControl = CommonTypes & {
   nombre: string;

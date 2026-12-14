@@ -10,7 +10,12 @@ import {
   Tabs,
   type TabsRef,
 } from "flowbite-react";
-import { LuArrowRight, LuCalendarDays, LuCheckCheck, LuSettings2 } from "react-icons/lu";
+import {
+  LuArrowRight,
+  LuCalendarDays,
+  LuCheckCheck,
+  LuSettings2,
+} from "react-icons/lu";
 import type { Liquidacion, LiquidacionResumen } from "~/types/liquidaciones";
 import { BadgeStatusLiq } from "~/components/specials/Badges";
 import { formatDateUStoES } from "~/utils/formats";
@@ -181,9 +186,7 @@ export default function Liquidacion() {
       );
       if (!result.success) {
         throw new Error(
-          result.error ||
-            result.message ||
-            "No se pudo actualizar el status",
+          result.error || result.message || "No se pudo actualizar el status",
         );
       }
       closeModal();
@@ -252,88 +255,95 @@ export default function Liquidacion() {
   };
 
   return (
-    <>
-      <Card>
-        {liquidacion && (
-          <div className="flex w-full items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary-500 to-indigo-500 text-white shadow-sm shadow-primary-500/30">
-                <LuCalendarDays className="size-5" />
-              </span>
-              <div className="flex min-w-0 flex-col">
-                <span className="flex items-center gap-1.5 font-semibold text-base-800 dark:text-base-100">
-                  {formatDateUStoES(liquidacion.desde)}
-                  <LuArrowRight className="size-3.5 shrink-0 text-base-400" />
-                  {formatDateUStoES(liquidacion.hasta)}
-                  <Badge
-                    color={liquidacion.bono_quincenal ? "purple" : "gray"}
-                    className="ms-1"
+    <div className="w-full flex gap-2">
+      <aside></aside>
+      <div className="w-full">
+        <Card>
+          {liquidacion && (
+            <div className="flex w-full items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary-500 to-indigo-500 text-white shadow-sm shadow-primary-500/30">
+                  <LuCalendarDays className="size-5" />
+                </span>
+                <div className="flex min-w-0 flex-col">
+                  <span className="flex items-center gap-1.5 font-semibold text-base-800 dark:text-base-100">
+                    {formatDateUStoES(liquidacion.desde)}
+                    <LuArrowRight className="size-3.5 shrink-0 text-base-400" />
+                    {formatDateUStoES(liquidacion.hasta)}
+                    <Badge
+                      color={liquidacion.bono_quincenal ? "purple" : "gray"}
+                      className="ms-1"
+                    >
+                      {liquidacion.bono_quincenal
+                        ? "Bono quincenal"
+                        : "Semanal"}
+                    </Badge>
+                  </span>
+                  <span className="text-xs text-base-500 dark:text-base-400">
+                    {dias
+                      ? `Periodo de ${dias} día${dias === 1 ? "" : "s"}`
+                      : "Periodo"}
+                  </span>
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-3">
+                {!isReadOnly && <ButtonConfSemana />}
+                <span className="text-xs uppercase tracking-tight font-semibold text-base-500">
+                  Status
+                </span>
+                <BadgeStatusLiq status={liquidacion.status} />
+                {liquidacion.status === "nueva" && (
+                  <Button
+                    size="sm"
+                    color="green"
+                    onClick={handleCompletarLiquidacion}
                   >
-                    {liquidacion.bono_quincenal
-                      ? "Bono quincenal"
-                      : "Semanal"}
-                  </Badge>
-                </span>
-                <span className="text-xs text-base-500 dark:text-base-400">
-                  {dias
-                    ? `Periodo de ${dias} día${dias === 1 ? "" : "s"}`
-                    : "Periodo"}
-                </span>
+                    <LuCheckCheck className="me-1 size-4" />
+                    Completar liquidación
+                  </Button>
+                )}
               </div>
             </div>
-            <div className="flex shrink-0 items-center gap-3">
-              {!isReadOnly && <ButtonConfSemana />}
-              <span className="text-xs uppercase tracking-tight font-semibold text-base-500">
-                Status
-              </span>
-              <BadgeStatusLiq status={liquidacion.status} />
-              {liquidacion.status === "nueva" && (
-                <Button size="sm" color="green" onClick={handleCompletarLiquidacion}>
-                  <LuCheckCheck className="me-1 size-4" />
-                  Completar liquidación
-                </Button>
+          )}
+        </Card>
+        <Tabs
+          className="mt-2"
+          aria-label="Liquidacion"
+          variant="default"
+          ref={tabsRef}
+          onActiveTabChange={(tab) => setActiveTab(tab)}
+        >
+          {items.map(({ name, icon }) => (
+            <TabItem className="cursor-pointer" active title={name} icon={icon}>
+              {activeTab === 0 && (
+                <ProcesarFichadas
+                  liquidacion={liquidacion}
+                  liquidacionId={liquidacionId}
+                  readOnly={isReadOnly}
+                />
               )}
-            </div>
-          </div>
-        )}
-      </Card>
-      <Tabs
-        className="mt-2"
-        aria-label="Liquidacion"
-        variant="default"
-        ref={tabsRef}
-        onActiveTabChange={(tab) => setActiveTab(tab)}
-      >
-        {items.map(({ name, icon }) => (
-          <TabItem className="cursor-pointer" active title={name} icon={icon}>
-            {activeTab === 0 && (
-              <ProcesarFichadas
-                liquidacion={liquidacion}
-                liquidacionId={liquidacionId}
-                readOnly={isReadOnly}
-              />
-            )}
-            {activeTab === 1 && (
-              <Reportes
-                liquidacion={liquidacion}
-                liquidacionId={liquidacionId}
-                fichadasGuardadas={fichadasGuardadas}
-                reportesGuardados={reportesGuardados}
-                readOnly={isReadOnly}
-              />
-            )}
-            {activeTab === 2 && (
-              <Resumen
-                liquidacion={liquidacion}
-                liquidacionId={liquidacionId}
-                fichadasGuardadas={fichadasGuardadas}
-                reportesGuardados={reportesGuardados}
-                readOnly={isReadOnly}
-              />
-            )}
-          </TabItem>
-        ))}
-      </Tabs>
+              {activeTab === 1 && (
+                <Reportes
+                  liquidacion={liquidacion}
+                  liquidacionId={liquidacionId}
+                  fichadasGuardadas={fichadasGuardadas}
+                  reportesGuardados={reportesGuardados}
+                  readOnly={isReadOnly}
+                />
+              )}
+              {activeTab === 2 && (
+                <Resumen
+                  liquidacion={liquidacion}
+                  liquidacionId={liquidacionId}
+                  fichadasGuardadas={fichadasGuardadas}
+                  reportesGuardados={reportesGuardados}
+                  readOnly={isReadOnly}
+                />
+              )}
+            </TabItem>
+          ))}
+        </Tabs>
+      </div>
 
       <ConfigurarSemanaModal
         show={isConfigOpen}
@@ -342,6 +352,6 @@ export default function Liquidacion() {
         onSave={handleSaveConfig}
         onClose={() => setIsConfigOpen(false)}
       />
-    </>
+    </div>
   );
 }

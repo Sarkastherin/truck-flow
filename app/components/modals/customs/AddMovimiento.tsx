@@ -24,6 +24,7 @@ import { LuBanknote, LuDollarSign, LuTrash2 } from "react-icons/lu";
 import { Button } from "flowbite-react";
 import { useAdministracion } from "~/context/AdministracionContext";
 import { formatCurrency } from "~/utils/formats";
+import PedidoInputSearch from "~/components/specials/PedidoInputSearch";
 export default function AddMovimiento({
   props,
 }: {
@@ -38,15 +39,11 @@ export default function AddMovimiento({
     isEfectivo?: boolean;
     files: FileTypeActions<Documento>;
     setFiles: React.Dispatch<React.SetStateAction<FileTypeActions<Documento>>>;
+    clienteId: string;
   };
 }) {
-  const {
-    form,
-    fieldArrayCheques,
-    isEfectivo,
-    files,
-    setFiles,
-  } = props;
+  const { form, fieldArrayCheques, isEfectivo, files, setFiles, clienteId } =
+    props;
   const { getBancos, bancos } = useAdministracion();
   const chequeFields = fieldArrayCheques.fields;
 
@@ -103,9 +100,13 @@ export default function AddMovimiento({
         option.value === "efectivo" || option.value === "transferencia",
     );
   }, [optionMediosPago]);
+  
   const renderRegularForm = () => {
     return (
-      <fieldset className="border-t border-base-300 dark:border-base-600 pt-5" disabled={form.formState.isSubmitting}>
+      <fieldset
+        className="border-t border-base-300 dark:border-base-600 pt-5"
+        disabled={form.formState.isSubmitting}
+      >
         <legend className="text-sm font-semibold text-base-700 dark:text-base-300">
           📅 Información del Movimiento
         </legend>
@@ -170,7 +171,10 @@ export default function AddMovimiento({
     return (
       <div className="space-y-4">
         {/* Sección 1: Datos del Movimiento */}
-        <fieldset className="border-t border-base-300 dark:border-base-600 pt-5" disabled={form.formState.isSubmitting}>
+        <fieldset
+          className="border-t border-base-300 dark:border-base-600 pt-5"
+          disabled={form.formState.isSubmitting}
+        >
           <legend className="text-sm font-semibold text-base-700 dark:text-base-300">
             📅 Información del Movimiento
           </legend>
@@ -194,8 +198,7 @@ export default function AddMovimiento({
                       Total a pagar
                     </p>
                     <p className="text-2xl font-bold">
-                      $
-                      {formatCurrency(totalCheques)}
+                      ${formatCurrency(totalCheques)}
                     </p>
                   </div>
                 </div>
@@ -210,7 +213,10 @@ export default function AddMovimiento({
           </div>
         </fieldset>
         {/* Sección 2: Lista de Cheques */}
-        <fieldset className="border-t border-base-300 dark:border-base-600 pt-5" disabled={form.formState.isSubmitting}>
+        <fieldset
+          className="border-t border-base-300 dark:border-base-600 pt-5"
+          disabled={form.formState.isSubmitting}
+        >
           <legend className="text-sm font-semibold text-base-700 dark:text-base-300">
             💳 Cheques a registrar
           </legend>
@@ -373,32 +379,47 @@ export default function AddMovimiento({
       {form.watch("medio_pago") === "cheque"
         ? renderChequesForm()
         : renderRegularForm()}
-      <fieldset className="border-t border-base-300 dark:border-base-600 pt-5" disabled={form.formState.isSubmitting}>
+      <fieldset
+        className="border-t border-base-300 dark:border-base-600 pt-5"
+        disabled={form.formState.isSubmitting}
+      >
         <legend className="text-sm font-semibold text-base-700 dark:text-base-300">
           📝 Detalles Adicionales
         </legend>
-        <div className="flex flex-col gap-2">
+        <div className="grid grid-cols-2 gap-2">
+          <PedidoInputSearch
+            clienteId={clienteId}
+            onSelect={(pedido) => {
+              form.setValue("pedido_id", pedido.id, {
+                shouldDirty: true,
+                shouldValidate: true,
+              });
+            }}
+            pedidoId={form.watch("pedido_id") || ""}
+          />
           <FileInputComponent
             tipoDocumento="movimiento"
             documentos={form.watch("documentos")}
             setFiles={setFiles}
             files={files}
           />
-          <Textarea
-            label="Concepto / Detalle del movimiento"
-            placeholder="Describa el motivo o concepto del movimiento"
-            {...form.register("concepto", {
-              required: {
-                value:
-                  form.watch("medio_pago") === "no_aplica" &&
-                  form.watch("tipo_movimiento") === "pago",
-                message:
-                  "El concepto es obligatorio cuando el medio de pago sea 'No aplica'",
-              },
-            })}
-            error={form.formState.errors.concepto?.message as string}
-            requiredField={form.watch("medio_pago") === "no_aplica"}
-          />
+          <div className="col-span-2">
+            <Textarea
+              label="Concepto / Detalle del movimiento"
+              placeholder="Describa el motivo o concepto del movimiento"
+              {...form.register("concepto", {
+                required: {
+                  value:
+                    form.watch("medio_pago") === "no_aplica" &&
+                    form.watch("tipo_movimiento") === "pago",
+                  message:
+                    "El concepto es obligatorio cuando el medio de pago sea 'No aplica'",
+                },
+              })}
+              error={form.formState.errors.concepto?.message as string}
+              requiredField={form.watch("medio_pago") === "no_aplica"}
+            />
+          </div>
         </div>
       </fieldset>
     </>

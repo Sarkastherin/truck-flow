@@ -8,6 +8,7 @@ import { useConfiguracion } from "~/context/ConfiguracionesContext";
 import { useForm } from "react-hook-form";
 import { capitalize } from "~/utils/functions";
 import { atributosConMetadata } from "~/types/pedido";
+import { formatPhone } from "~/utils/formats";
 type ItemConfig<T = any> = {
   tab: TabsTypes;
   name: string;
@@ -318,6 +319,11 @@ export default function useItemsConfig() {
           options: sectoresOptions,
           required: true,
         },
+        {
+          key: "telefono",
+          label: "Telefono",
+          type: "text",
+        },
       ],
       trabajos_chasis: [
         { key: "nombre", label: "Nombre", type: "text", required: true },
@@ -340,50 +346,87 @@ export default function useItemsConfig() {
     () => ({
       colores: [
         createDateColumn("Fecha de creación", "created_at"),
-        { name: "Nombre", selector: (row: any) => row.nombre, sortable: true, filterable:true },
+        {
+          name: "Nombre",
+          selector: (row: any) => row.nombre,
+          sortable: true,
+          filterable: true,
+        },
         createDateColumn("Última actualización", "updated_at"),
       ],
       carrozados: [
         createDateColumn("Fecha de creación", "created_at"),
-        { name: "Nombre", selector: (row: any) => row.nombre, sortable: true, filterable:true },
+        {
+          name: "Nombre",
+          selector: (row: any) => row.nombre,
+          sortable: true,
+          filterable: true,
+        },
         createDateColumn("Última actualización", "updated_at"),
       ],
       puertas_traseras: [
         createDateColumn("Fecha de creación", "created_at"),
-        { name: "Nombre", selector: (row: any) => row.nombre, sortable: true, filterable:true },
+        {
+          name: "Nombre",
+          selector: (row: any) => row.nombre,
+          sortable: true,
+          filterable: true,
+        },
         createDateColumn("Última actualización", "updated_at"),
       ],
       personal: [
         createDateColumn("Fecha de creación", "created_at"),
-        { name: "Nombre", selector: (row: any) => row.nombre, sortable: true, filterable:true },
+        {
+          name: "Nombre",
+          selector: (row: any) => row.nombre,
+          sortable: true,
+          filterable: true,
+        },
         {
           name: "Apellido",
           selector: (row: any) => row.apellido,
           sortable: true,
-          filterable:true
+          filterable: true,
         },
         {
           name: "Sector",
           selector: (row: any) => capitalize(row.sector) || "--",
           sortable: true,
-          filterable:true,
-          filterType: "set"
+          filterable: true,
+          filterType: "set",
+        },
+        {
+          name: "Telefono",
+          selector: (row: any) => row.telefono,
+          format: (row) => formatPhone((String(row.telefono) as string) || "-"),
+          sortable: true,
+          filterable: true,
         },
         createDateColumn("Última actualización", "updated_at"),
       ],
       trabajos_chasis: [
         createDateColumn("Fecha de creación", "created_at"),
-        { name: "Nombre", selector: (row: any) => row.nombre, sortable: true, filterable:true },
+        {
+          name: "Nombre",
+          selector: (row: any) => row.nombre,
+          sortable: true,
+          filterable: true,
+        },
         createDateColumn("Última actualización", "updated_at"),
       ],
       items_control: [
         createDateColumn("Fecha de creación", "created_at"),
-        { name: "Nombre", selector: (row: any) => row.nombre, sortable: true, filterable:true },
+        {
+          name: "Nombre",
+          selector: (row: any) => row.nombre,
+          sortable: true,
+          filterable: true,
+        },
         {
           name: "Atributo relacionado",
           selector: (row: any) => row.atributo_relacionado,
           sortable: true,
-          filterable:true
+          filterable: true,
         },
         createDateColumn("Última actualización", "updated_at"),
       ],

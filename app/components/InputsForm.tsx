@@ -30,6 +30,7 @@ import {
 } from "react";
 import type { IconType } from "react-icons";
 import { LuIdCard, LuPhone, LuRotateCcw } from "react-icons/lu";
+import { formatPhone } from "~/utils/formats";
 
 const getNumberSeparators = (locale: string) => {
   const parts = new Intl.NumberFormat(locale).formatToParts(12345.6);
@@ -196,6 +197,7 @@ export const SelectWithSearch = <T extends { id: string; name: string }>({
   error,
   requiredField = false,
   disabled,
+  noResultText
 }: {
   input: {
     label: string;
@@ -209,9 +211,10 @@ export const SelectWithSearch = <T extends { id: string; name: string }>({
     items: T[];
     onSelect: (item: T) => void;
   };
-  error: string;
+  error?: string;
   requiredField?: boolean;
   disabled?: boolean;
+  noResultText?: string
 }) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState(input.value);
@@ -305,11 +308,11 @@ export const SelectWithSearch = <T extends { id: string; name: string }>({
       return;
     }
 
-    if (event.key === "Escape") {
+   /*  if (event.key === "Escape") {
       event.preventDefault();
       setOpen(false);
       setQuery(input.value);
-    }
+    } */
   };
 
   return (
@@ -375,7 +378,7 @@ export const SelectWithSearch = <T extends { id: string; name: string }>({
                   ))
                 ) : (
                   <div className="px-4 py-3 text-sm text-base-500 dark:text-base-400">
-                    Sin resultados
+                    {noResultText ?? "Sin resultados"}
                   </div>
                 )}
               </ListGroup>
@@ -625,32 +628,7 @@ export function PhoneInput({
   const [displayValue, setDisplayValue] = useState("");
   const [isFocused, setIsFocused] = useState(false);
 
-  const formatPhone = (phone: string): string => {
-    if (!phone) return "";
-
-    const cleaned = phone.replace(/\D/g, "");
-    let workingNumber = cleaned;
-
-    if (cleaned.startsWith("54") && cleaned.length > 11) {
-      workingNumber = cleaned.substring(2);
-    }
-
-    if (workingNumber.length <= 4) {
-      return workingNumber;
-    }
-
-    if (workingNumber.length <= 8) {
-      return `${workingNumber.slice(0, 4)}-${workingNumber.slice(4)}`;
-    }
-
-    if (workingNumber.length <= 10) {
-      const areaLength =
-        workingNumber.length === 10 && workingNumber.startsWith("0") ? 3 : 2;
-      return `${workingNumber.slice(0, areaLength)} ${workingNumber.slice(areaLength, areaLength + 4)}-${workingNumber.slice(areaLength + 4)}`;
-    }
-
-    return `${workingNumber.slice(0, 3)} ${workingNumber.slice(3, 5)} ${workingNumber.slice(5, 9)}-${workingNumber.slice(9)}`;
-  };
+  
 
   const parsePhone = (formattedValue: string): string =>
     formattedValue.replace(/\D/g, "");

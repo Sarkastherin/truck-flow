@@ -6,23 +6,43 @@ import {
   View,
   StyleSheet,
   Image,
-  Line,
+  Font
 } from "@react-pdf/renderer";
 const logoPath =
   import.meta.env.MODE === "development" ? "/logo-dev.png" : "/logo.jpeg";
+  Font.register({
+  family: 'Roboto',
+  fonts: [
+    {
+      src: '/fonts/Roboto-Regular.ttf',
+      fontWeight: 'normal',
+    },
+    {
+      src: '/fonts/Roboto-Bold.ttf',
+      fontWeight: 'bold',
+    },
+    {
+      src: '/fonts/Roboto-Italic.ttf',
+      fontStyle: 'italic',
+    },
+  ],
+});
 export const styles = StyleSheet.create({
   page: {
     flexDirection: "column",
     backgroundColor: "#FFFFFF",
     padding: 30,
-    fontFamily: "Helvetica", // Fuente base del documento
+    fontFamily: "Roboto", // Fuente base del documento
     color: "#434343",
+    paddingBottom: 70
   },
   title: {
-    fontSize: 20,
+    fontSize: 18,
     textAlign: "center",
-    fontFamily: "Helvetica-Bold", // Título en negrita
+    fontFamily: "Roboto", // Título en negrita
+    fontWeight: "bold",
     color: "#000000",
+    textTransform: "uppercase"
   },
   header: {
     flexDirection: "row",
@@ -51,11 +71,11 @@ export const styles = StyleSheet.create({
 export const Subtitle = ({ children }: { children: React.ReactNode }) => (
   <Text
     style={{
-      fontSize: 11,
-      fontFamily: "Helvetica",
+      fontSize: 12,
       fontWeight: "bold",
-      paddingBottom: 8,
+      paddingBottom: 10,
       paddingTop: 0,
+      textTransform: "uppercase",
     }}
   >
     {children}
@@ -64,9 +84,6 @@ export const Subtitle = ({ children }: { children: React.ReactNode }) => (
 export const Box = ({ children }: { children: React.ReactNode }) => (
   <View
     style={{
-      fontSize: 10,
-      fontFamily: "Helvetica",
-      lineHeight: 1.4,
       border: "1px solid #ccc",
       borderRadius: 4,
     }}
@@ -113,7 +130,7 @@ export const Cell = ({
       return "N/A";
     if (typeof value === "string") {
       if (unit) return `${value} ${unit}`;
-      return value.toString();
+      return value.toString().toUpperCase();
     }
     if (typeof value === "boolean") return value ? "Sí" : "No";
     if (typeof value === "number") {
@@ -127,20 +144,21 @@ export const Cell = ({
   };
   const newValue = getValue();
   return (
-    <Text
+    <View
       style={{
+        display:"flex",
+        flexDirection: "row",
+        flexWrap: "wrap",
+        alignItems:"center",
         flex: flex ?? 1,
-        padding: "3px",
         borderLeft: isFirst ? "none" : "1px dashed #ccc",
+        fontSize: 12,
+        padding: "6px",
       }}
     >
-      {title && (
-        <Text style={{ fontWeight: "bold", fontSize: 9 }}>{title}: </Text>
-      )}
-      <Text style={{ fontSize: 9, fontWeight: bold ? "bold" : "normal" }}>
-        {newValue}
-      </Text>
-    </Text>
+      {title && <Text style={{ fontWeight: "bold", fontSize: 10 }}>{title.toUpperCase()}: </Text>}
+      <Text style={{ fontWeight: bold ? "bold" : "normal" }}>{newValue}</Text>
+    </View>
   );
 };
 export const TitleBox = ({ title }: { title: string }) => (
@@ -150,6 +168,8 @@ export const TitleBox = ({ title }: { title: string }) => (
       padding: 5,
       fontWeight: "bold",
       borderBottom: "1px solid #ccc",
+      fontSize: 10,
+      textTransform: "uppercase"
     }}
   >
     {title}
@@ -179,7 +199,6 @@ export const FooterTemplate = () => {
         left: 20,
         right: 20,
         fontSize: 10,
-        fontFamily: "Helvetica",
         border: "1px solid #ccc",
         borderRadius: 4,
         height: 60,
@@ -227,22 +246,8 @@ export const MultiPageTemplate = ({
         <View fixed>
           <HeaderTemplate title={title} />
         </View>
-        <View>{children}</View>
+        <View >{children}</View>
         <FooterTemplate />
-        <Text
-          fixed
-          style={{
-            position: "absolute",
-            bottom: 30,
-            left: 30,
-            right: 0,
-            borderTop: "1px solid #ccc",
-            fontSize: 8,
-            textAlign: "center",
-            color: "#999",
-            width: "90%",
-          }}
-        ></Text>
       </Page>
     </Document>
   );

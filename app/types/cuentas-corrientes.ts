@@ -16,10 +16,10 @@ export const optionMediosPago = [
     tipoMovimiento: ["deuda", "nota_credito"],
   },
 ];
-export const optionsTipoMovimiento = [
+export const optionsTipoMovimiento:{value: TipoMovimiento, label: string}[] = [
   { value: "deuda", label: "Deuda" },
   { value: "pago", label: "Pago" },
-  { value: "nota_credito", label: "Nota crédito" },
+  { value: "nota_credito", label: "Nota de crédito" },
 ];
 export const optionsTipoCheque = [
   { value: "fisico", label: "Físico" },
@@ -41,7 +41,7 @@ export type ChequeStatus =
   | "anulado"
   | "rechazado";
 
-export type TipoMovimiento = (typeof optionsTipoMovimiento)[number]["value"];
+export type TipoMovimiento = "deuda"|"pago"|"nota_credito";
 export type MedioPago = (typeof optionMediosPago)[number]["value"];
 export type TipoCheque = (typeof optionsTipoCheque)[number]["value"];
 
@@ -60,6 +60,7 @@ export type Movimientos = CommonTypes & {
   concepto?: string;
   debe: number;
   haber: number;
+  pedido_id: string
 };
 export type ChequeFormValues = Omit<
   Cheque,

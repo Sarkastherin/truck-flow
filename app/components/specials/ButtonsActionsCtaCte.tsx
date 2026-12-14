@@ -10,14 +10,14 @@ import { useMovimientos } from "~/hooks/useMovimientos";
 import { useEffect, useRef, useState } from "react";
 import type { FileTypeActions } from "../FileInputComponent";
 import { Dropdown, DropdownItem } from "flowbite-react";
-import { TbCashBanknoteMove, TbCashBanknoteMoveBack } from "react-icons/tb";
-import { LuPlus } from "react-icons/lu";
+import { TbCashBanknoteMove, TbCashBanknoteMoveBack, TbArrowBackUp } from "react-icons/tb";
+import { LuPlus, LuSkipBack } from "react-icons/lu";
 
 type MovimientoModalConfig = {
   tipoMovimiento: MovimientoFormValues["tipo_movimiento"];
   medioPago?: MovimientoFormValues["medio_pago"];
   isEfectivo?: boolean;
-  labelType: "Deuda"|"Nota de crédito"|"Cheque"|"Efectivo/Transferencia"| "Carrocería"
+  labelType: "Deuda"|"Nota de crédito"|"Cheque"|"Efectivo/Transferencia"| "Carrocería"|"Devolución"
 };
 
 
@@ -94,6 +94,7 @@ export default function ButtonsActionsCtaCte({
         fieldArrayCheques,
         fieldArrayDocumentos,
         isEfectivo,
+        isDevolucion: tipoMovimiento === "devolucion",
         files,
         setFiles,
         clienteId,
@@ -139,6 +140,18 @@ export default function ButtonsActionsCtaCte({
         }
       >
         Nota de crédito
+      </DropdownItem>
+      <DropdownItem
+        icon={TbArrowBackUp}
+        onClick={() =>
+          handleMovimientoModal({
+            tipoMovimiento: "devolucion",
+            medioPago: "",
+            labelType: "Devolución"
+          })
+        }
+      >
+        Devolución
       </DropdownItem>
       <DropdownItem
         icon={LuBanknote}

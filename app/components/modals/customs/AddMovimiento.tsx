@@ -37,12 +37,13 @@ export default function AddMovimiento({
       "documentos"
     >;
     isEfectivo?: boolean;
+    isDevolucion?: boolean;
     files: FileTypeActions<Documento>;
     setFiles: React.Dispatch<React.SetStateAction<FileTypeActions<Documento>>>;
     clienteId: string;
   };
 }) {
-  const { form, fieldArrayCheques, isEfectivo, files, setFiles, clienteId } =
+  const { form, fieldArrayCheques, isEfectivo, files, setFiles, clienteId, isDevolucion } =
     props;
   const { getBancos, bancos } = useAdministracion();
   const chequeFields = fieldArrayCheques.fields;
@@ -128,7 +129,7 @@ export default function AddMovimiento({
             error={form.formState.errors.medio_pago?.message as string}
             requiredField={true}
             options={isEfectivo ? mediosPagosEfectivo : optionMediosPago}
-            disabled={!isEfectivo}
+            disabled={!isEfectivo || isDevolucion}
           />
           {selectBTWDebeHaber === "debe" ? (
             <CurrencyInput

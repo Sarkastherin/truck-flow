@@ -2,7 +2,7 @@ import type { Route } from "../+types/home";
 import { useParams } from "react-router";
 import { LoadingComponent } from "~/components/LoadingComponent";
 import { useAdministracion } from "~/context/AdministracionContext";
-import { Card } from "flowbite-react";
+import { Card, Button } from "flowbite-react";
 import { formatCuit } from "~/components/InputsForm";
 import { useEffect, useMemo } from "react";
 import TableMovimientos from "~/components/specials/TableMovimientos";
@@ -12,6 +12,7 @@ import { LuBookUser } from "react-icons/lu";
 import { formatCurrency } from "~/utils/formats";
 import { Breadcrumb } from "~/components/Breadcrumb ";
 import { LuWalletCards, LuReceipt, LuUser } from "react-icons/lu";
+import { FaFilePdf } from "react-icons/fa6";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -65,7 +66,6 @@ export default function CuentaCorriente() {
       icon: LuUser,
     },
   ];
-
   return (
     <div className="container mx-auto px-6 lg:px-0">
       <Breadcrumb navItem={navItem} />
@@ -100,17 +100,26 @@ export default function CuentaCorriente() {
                 >
                   {formatCurrency(saldo)}
                 </div>
+                <Button
+                  className="mt-2"
+                  size="xs"
+                  color={"red"}
+                  outline
+                  disabled
+                >
+                  <FaFilePdf className="me-2 w-4 h-4" />
+                  Exportar (proximamente)
+                </Button>
               </div>
             </div>
           </div>
         </Card>
         <div className="w-full">
-          {ctaCte ? (
-            <TableMovimientos movimientos={ctaCte.movimientos} />
-          ) : (
-            <p className="text-base-500 italic">
-              No hay movimientos registrados.
-            </p>
+          {socioId && (
+            <TableMovimientos
+              movimientos={ctaCte?.movimientos || []}
+              clienteId={socioId}
+            />
           )}
         </div>
       </div>

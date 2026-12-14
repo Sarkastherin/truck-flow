@@ -106,8 +106,10 @@ const getColumns = (
 ];
 export default function TableMovimientos({
   movimientos,
+  clienteId,
 }: {
   movimientos: MovimientoDetalle[];
+  clienteId: string;
 }) {
   const { socios } = useSociosComercial();
   const { getPedidoNumber } = usePedido();
@@ -175,24 +177,27 @@ export default function TableMovimientos({
     return (
       <div className="py-4 px-4 border-b border-gray-300 bg-base-100 dark:bg-base-800 text-sm font-mono">
         <div className="flex gap-2">
-        <p className="font-semibold flex-1">
-          Pedido asociado:{" "}
-          {row.pedido_id ? (
-            <Link
-              title="ir al pedido"
-              to={`/pedidos/${row.pedido_id}`}
-              className="font-normal font-mono underline text-blue-600"
-            >
-              {getPedidoNumber(row.pedido_id)}
-            </Link>
-          ) : (
-            <span className="font-normal">Sin pedido asociado</span>
-          )}
-        </p>
-        <p className="col-span-3 font-semibold flex-2">
-          Concepto:{" "}
-          <span className="font-normal">{row.concepto || "Sin concepto"}</span>
-        </p></div>
+          <p className="font-semibold flex-1">
+            Pedido asociado:{" "}
+            {row.pedido_id ? (
+              <Link
+                title="ir al pedido"
+                to={`/pedidos/${row.pedido_id}`}
+                className="font-normal font-mono underline text-blue-600"
+              >
+                {getPedidoNumber(row.pedido_id)}
+              </Link>
+            ) : (
+              <span className="font-normal">Sin pedido asociado</span>
+            )}
+          </p>
+          <p className="col-span-3 font-semibold flex-2">
+            Concepto:{" "}
+            <span className="font-normal">
+              {row.concepto || "Sin concepto"}
+            </span>
+          </p>
+        </div>
         {row.cheques && row.cheques?.length > 0 && (
           <div className="col-span-full mt-4">
             <h6 className="font-semibold text-lg mb-2">Cheques:</h6>
@@ -208,28 +213,57 @@ export default function TableMovimientos({
               </colgroup>
               <TableHead>
                 <TableRow>
-                  <TableHeadCell className="bg-primary-200/70 dark:bg-primary-800/50 dark:text-white ">Tipo</TableHeadCell>
-                  <TableHeadCell className="bg-primary-200/70 dark:bg-primary-800/50 dark:text-white ">Banco</TableHeadCell>
-                  <TableHeadCell className="bg-primary-200/70 dark:bg-primary-800/50 dark:text-white ">Número</TableHeadCell>
-                  <TableHeadCell className="bg-primary-200/70 dark:bg-primary-800/50 dark:text-white ">Fecha de cobro</TableHeadCell>
-                  <TableHeadCell className="bg-primary-200/70 dark:bg-primary-800/50 dark:text-white ">Importe</TableHeadCell>
-                  <TableHeadCell className="bg-primary-200/70 dark:bg-primary-800/50 dark:text-white ">Destino</TableHeadCell>
-                  <TableHeadCell className="bg-primary-200/70 dark:bg-primary-800/50 dark:text-white ">Status</TableHeadCell>
+                  <TableHeadCell className="bg-primary-200/70 dark:bg-primary-800/50 dark:text-white ">
+                    Tipo
+                  </TableHeadCell>
+                  <TableHeadCell className="bg-primary-200/70 dark:bg-primary-800/50 dark:text-white ">
+                    Banco
+                  </TableHeadCell>
+                  <TableHeadCell className="bg-primary-200/70 dark:bg-primary-800/50 dark:text-white ">
+                    Número
+                  </TableHeadCell>
+                  <TableHeadCell className="bg-primary-200/70 dark:bg-primary-800/50 dark:text-white ">
+                    Fecha de cobro
+                  </TableHeadCell>
+                  <TableHeadCell className="bg-primary-200/70 dark:bg-primary-800/50 dark:text-white ">
+                    Importe
+                  </TableHeadCell>
+                  <TableHeadCell className="bg-primary-200/70 dark:bg-primary-800/50 dark:text-white ">
+                    Destino
+                  </TableHeadCell>
+                  <TableHeadCell className="bg-primary-200/70 dark:bg-primary-800/50 dark:text-white ">
+                    Status
+                  </TableHeadCell>
                 </TableRow>
               </TableHead>
               <TableBody className="tracking-tighter">
                 {row.cheques.map((cheque) => (
-                  <TableRow className="border-b border-dashed border-gray-400" key={cheque.id}>
-                    <TableCell className="px-4 py-2 text-base-700 dark:text-base-300">{cheque.tipo}</TableCell>
-                    <TableCell  className="px-4 py-2 text-base-700 dark:text-base-300">{cheque.banco}</TableCell>
-                    <TableCell  className="px-4 py-2 text-base-700 dark:text-base-300">{cheque.numero}</TableCell>
-                    <TableCell  className="px-4 py-2 text-base-700 dark:text-base-300">{cheque.fecha_cobro}</TableCell>
-                    <TableCell  className="px-4 py-2 text-base-700 dark:text-base-300">{formatCurrency(cheque.importe)}</TableCell>
-                    <TableCell  className="px-4 py-2 text-base-700 dark:text-base-300">
+                  <TableRow
+                    className="border-b border-dashed border-gray-400"
+                    key={cheque.id}
+                  >
+                    <TableCell className="px-4 py-2 text-base-700 dark:text-base-300">
+                      {cheque.tipo}
+                    </TableCell>
+                    <TableCell className="px-4 py-2 text-base-700 dark:text-base-300">
+                      {cheque.banco}
+                    </TableCell>
+                    <TableCell className="px-4 py-2 text-base-700 dark:text-base-300">
+                      {cheque.numero}
+                    </TableCell>
+                    <TableCell className="px-4 py-2 text-base-700 dark:text-base-300">
+                      {cheque.fecha_cobro}
+                    </TableCell>
+                    <TableCell className="px-4 py-2 text-base-700 dark:text-base-300">
+                      {formatCurrency(cheque.importe)}
+                    </TableCell>
+                    <TableCell className="px-4 py-2 text-base-700 dark:text-base-300">
                       {socios.find((soc) => soc.id === cheque.proveedor_id)
                         ?.razon_social || "-"}
                     </TableCell>
-                    <TableCell  className="px-4 py-2 text-base-700 dark:text-base-300"><BadgeStatusCheque status={cheque.status}/></TableCell>
+                    <TableCell className="px-4 py-2 text-base-700 dark:text-base-300">
+                      <BadgeStatusCheque status={cheque.status} />
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -252,7 +286,7 @@ export default function TableMovimientos({
       title={""}
       message={
         <ButtonsActionsCtaCte
-          clienteId={movimientos[0].cliente_id || ""}
+          clienteId={clienteId}
           className="w-full sm:w-auto"
         />
       }
@@ -262,6 +296,16 @@ export default function TableMovimientos({
       onRowClicked={handleRowClick}
       expandableRows
       expandableRowsComponent={ExpandedRow}
+      customNoComponentData={
+        <div
+          className="flex flex-col gap-4 justify-center items-center"
+          style={{ minHeight: "calc(100vh - 390px" }}
+        >
+          <p className="text-center text-base-600 dark:text-base-300">
+            No hay movimientos cargados para mostrar
+          </p>
+        </div>
+      }
     />
   );
 }

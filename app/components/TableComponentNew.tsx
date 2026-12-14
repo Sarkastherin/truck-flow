@@ -36,7 +36,6 @@ export type ColorsTypes =
   | "orange"
   | "teal";
 
-
 type TableComponentProps<T> = TableProps<T> & {
   columns: TableColumn<T>[];
   onAddRecord?: () => void;
@@ -61,6 +60,7 @@ type TableComponentProps<T> = TableProps<T> & {
   persistFilters?: boolean;
   promptOnMount?: boolean;
   storageKey?: string;
+  customNoComponentData?: React.ReactNode;
 };
 function NoDataComponent({
   label = "Nuevo registro",
@@ -123,7 +123,8 @@ function readPersistedState(key: string | null): PersistedTableState | null {
           ? parsed.filters
           : {},
       search: typeof parsed.search === "string" ? parsed.search : "",
-      page: typeof parsed.page === "number" && parsed.page > 0 ? parsed.page : 1,
+      page:
+        typeof parsed.page === "number" && parsed.page > 0 ? parsed.page : 1,
       rowsPerPage:
         typeof parsed.rowsPerPage === "number" && parsed.rowsPerPage > 0
           ? parsed.rowsPerPage
@@ -188,6 +189,7 @@ export default function TableComponent<T extends { active?: boolean }>({
   onChangePage,
   onChangeRowsPerPage,
   onSort,
+  customNoComponentData,
   ...props
 }: TableComponentProps<T>) {
   const stateActiveColumn: TableColumn<T>[] | [] = hasActiveColumn
@@ -372,7 +374,9 @@ export default function TableComponent<T extends { active?: boolean }>({
     promptCheckedRef.current = true;
     const saved = readPersistedState(storageKey);
     if (!saved) return;
-    const savedHasFilters = Object.values(saved.filters).some(isFilterMeaningful);
+    const savedHasFilters = Object.values(saved.filters).some(
+      isFilterMeaningful,
+    );
     if (!savedHasFilters && !saved.search) return;
     openModal("confirmation", {
       props: {
@@ -421,11 +425,17 @@ export default function TableComponent<T extends { active?: boolean }>({
               <p>Sin resultados para «{search.trim()}»</p>
             </div>
           ) : (
-            <NoDataComponent
-              label={labelButton}
-              onAddRecord={onAddRecord}
-              color={color}
-            />
+            <>
+              {customNoComponentData ? (
+                customNoComponentData
+              ) : (
+                <NoDataComponent
+                  label={labelButton}
+                  onAddRecord={onAddRecord}
+                  color={color}
+                />
+              )}
+            </>
           )
         }
         progressPending={isLoading}

@@ -158,6 +158,7 @@ type PedidoContextType = {
     idPedido: string,
     newStatus: string,
   ) => Promise<Response>;
+  generatePedidoNumber: (fechaPedido: string) => string | null;
 };
 type HeadersType = {
   pedidos: SheetCellValue[] | null;
@@ -321,14 +322,35 @@ export const PedidosProvider = ({
     if (!pedido) return pedidoId;
     return `${pedido.numero_pedido}`;
   };
-  const generatePedidoNumber = () => {
+  const generatePedidoNumber = (fechaPedido: string) => {
     if (!pedidos) {
-      return;
+      return null;
     }
     if (pedidos.length === 0) {
       return "PED-0001";
     }
     try {
+      const year = fechaPedido.slice(2, 4);
+      if (Number(year) >= 27) {
+        const hasNewNumPedido = pedidos.some((ped) =>
+          ped.numero_pedido.endsWith(`-${year}`),
+        );
+        if (!hasNewNumPedido) return `PED-0001-${year}`;
+        const pedidoCurrentYear = pedidos.filter((ped) =>
+          ped.numero_pedido.endsWith(`-${year}`),
+        );
+        const lastPedido = pedidoCurrentYear.reduce((prev, current) => {
+          const prevNum = parseInt(prev.numero_pedido.slice(4, 8));
+          const currentNum = parseInt(current.numero_pedido.slice(4, 8));
+          return currentNum > prevNum ? current : prev;
+        });
+        if (!lastPedido) {
+          throw new Error("No se pudo determinar el último número de pedido.");
+        }
+        const lastPedidoNumber = parseInt(lastPedido.numero_pedido.slice(4, 8));
+        const newPedidoNumber = lastPedidoNumber + 1;
+        return `PED-${String(newPedidoNumber).padStart(4, "0")}-${year}`;
+      }
       const lastPedido = pedidos.reduce((prev, current) => {
         const prevNum = parseInt(prev.numero_pedido.slice(4));
         const currentNum = parseInt(current.numero_pedido.slice(4));
@@ -342,7 +364,7 @@ export const PedidosProvider = ({
       return `PED-${String(newPedidoNumber).padStart(4, "0")}`;
     } catch (error) {
       console.error("Error generating new pedido number:", error);
-      return;
+      return null;
     }
   };
   const { create: createPedidoBase, update: updatePedidoBase } =
@@ -428,7 +450,7 @@ export const PedidosProvider = ({
     async (newPedido: Pedido) => {
       try {
         const { cliente, formas_pago, ...pedidoData } = newPedido;
-        const numeroPedido = generatePedidoNumber();
+        const numeroPedido = generatePedidoNumber(pedidoData.fecha_pedido);
         if (!numeroPedido) {
           throw new Error("No se pudo generar un número de pedido válido.");
         }
@@ -1185,6 +1207,7 @@ export const PedidosProvider = ({
   return (
     <PedidoContext.Provider
       value={{
+        generatePedidoNumber,
         getPedidosData,
         getPedidoLabel,
         getPedidoNumber,

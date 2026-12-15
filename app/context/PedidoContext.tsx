@@ -329,7 +329,7 @@ export const PedidosProvider = ({
     if(data) return Object.entries(data)
   }, [pedidos]);
 const pedidosPendientes = useMemo(() => {
-    return pedidos?.filter(ped => ped.status!=="finalizada" && ped.status!=="cancelado")
+    return pedidos?.filter(ped => ped.status!=="finalizada" && ped.status!=="cancelado" && ped.status!=="entregado")
   }, [pedidos]);
   const getPedidoLabel = (pedidoId: string) => {
     const pedido = (pedidos ?? []).find((p) => String(p.id) === pedidoId);

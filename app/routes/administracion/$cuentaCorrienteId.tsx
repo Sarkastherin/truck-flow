@@ -13,7 +13,10 @@ import { formatCurrency } from "~/utils/formats";
 import { Breadcrumb } from "~/components/Breadcrumb ";
 import { LuWalletCards, LuReceipt, LuUser } from "react-icons/lu";
 import { FaFilePdf } from "react-icons/fa6";
-
+import { PDFDownloadLink } from "@react-pdf/renderer";
+import { MvtoByClienteTemplate } from "~/components/pdf/MvtosByCliente";
+import { usePedido } from "~/context/PedidoContext";
+import ReactPDF from "@react-pdf/renderer";
 export function meta({}: Route.MetaArgs) {
   return [
     { title: "Cuenta Corriente" },
@@ -25,6 +28,7 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function CuentaCorriente() {
+  const { getPedidoNumber } = usePedido();
   const { socioId } = useParams();
   const { ctasCorrientesData } = useAdministracion();
   const { socios } = useSociosComercial();
@@ -100,16 +104,31 @@ export default function CuentaCorriente() {
                 >
                   {formatCurrency(saldo)}
                 </div>
-                <Button
-                  className="mt-2"
-                  size="xs"
-                  color={"red"}
-                  outline
-                  disabled
-                >
-                  <FaFilePdf className="me-2 w-4 h-4" />
-                  Exportar (proximamente)
-                </Button>
+                {ctaCte && (
+                  <PDFDownloadLink
+                    document={
+                      <MvtoByClienteTemplate
+                        ctaCte={ctaCte}
+                        getPedidoNumber={getPedidoNumber}
+                        socios={socios}
+                      />
+                    }
+                    fileName={`Balance-${ctaCte.cliente.razon_social}.pdf`}
+                  >
+                    {({ loading }) => (
+                      <Button
+                        className="mt-2"
+                        size="sm"
+                        color={"red"}
+                        outline
+                        disabled={loading}
+                      >
+                        <FaFilePdf className="me-2 w-4 h-4" />
+                        {loading ? "Exportando..." : "Exportar"}
+                      </Button>
+                    )}
+                  </PDFDownloadLink>
+                )}
               </div>
             </div>
           </div>

@@ -6,24 +6,32 @@ import {
   View,
   StyleSheet,
   Image,
-  Font
+  Font,
 } from "@react-pdf/renderer";
 const logoPath =
   import.meta.env.MODE === "development" ? "/logo-dev.png" : "/logo.jpeg";
-  Font.register({
-  family: 'Roboto',
+Font.register({
+  family: "Roboto",
   fonts: [
     {
-      src: '/fonts/Roboto-Regular.ttf',
-      fontWeight: 'normal',
+      src: "/fonts/Roboto-Regular.ttf",
+      fontWeight: "normal",
     },
     {
-      src: '/fonts/Roboto-Bold.ttf',
-      fontWeight: 'bold',
+      src: "/fonts/Roboto-Bold.ttf",
+      fontWeight: "bold",
     },
     {
-      src: '/fonts/Roboto-Italic.ttf',
-      fontStyle: 'italic',
+      src: "/fonts/Roboto-Italic.ttf",
+      fontStyle: "italic",
+    },
+  ],
+});
+Font.register({
+  family: "Roboto-Mono",
+  fonts: [
+    {
+      src: "RobotoMono-VariableFont_wght.ttf",
     },
   ],
 });
@@ -34,7 +42,7 @@ export const styles = StyleSheet.create({
     padding: 30,
     fontFamily: "Roboto", // Fuente base del documento
     color: "#434343",
-    paddingBottom: 70
+    paddingBottom: 70,
   },
   title: {
     fontSize: 18,
@@ -42,7 +50,7 @@ export const styles = StyleSheet.create({
     fontFamily: "Roboto", // Título en negrita
     fontWeight: "bold",
     color: "#000000",
-    textTransform: "uppercase"
+    textTransform: "uppercase",
   },
   header: {
     flexDirection: "row",
@@ -146,17 +154,21 @@ export const Cell = ({
   return (
     <View
       style={{
-        display:"flex",
+        display: "flex",
         flexDirection: "row",
         flexWrap: "wrap",
-        alignItems:"center",
+        alignItems: "center",
         flex: flex ?? 1,
         borderLeft: isFirst ? "none" : "1px dashed #ccc",
         fontSize: 12,
         padding: "6px",
       }}
     >
-      {title && <Text style={{ fontWeight: "bold", fontSize: 10 }}>{title.toUpperCase()}: </Text>}
+      {title && (
+        <Text style={{ fontWeight: "bold", fontSize: 10 }}>
+          {title.toUpperCase()}:{" "}
+        </Text>
+      )}
       <Text style={{ fontWeight: bold ? "bold" : "normal" }}>{newValue}</Text>
     </View>
   );
@@ -169,7 +181,7 @@ export const TitleBox = ({ title }: { title: string }) => (
       fontWeight: "bold",
       borderBottom: "1px solid #ccc",
       fontSize: 10,
-      textTransform: "uppercase"
+      textTransform: "uppercase",
     }}
   >
     {title}
@@ -236,9 +248,13 @@ export const FooterTemplate = () => {
 export const MultiPageTemplate = ({
   title,
   children,
+  withFooter = true,
+  customFootter,
 }: {
   title: string;
   children: React.ReactNode;
+  withFooter?: boolean;
+  customFootter?: React.ReactNode;
 }) => {
   return (
     <Document>
@@ -246,8 +262,8 @@ export const MultiPageTemplate = ({
         <View fixed>
           <HeaderTemplate title={title} />
         </View>
-        <View >{children}</View>
-        <FooterTemplate />
+        <View>{children}</View>
+        {withFooter && <>{customFootter ? customFootter : <FooterTemplate />}</>}
       </Page>
     </Document>
   );

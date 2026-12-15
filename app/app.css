@@ -44,6 +44,9 @@
 .rdt_header {
   overflow: visible !important;
 }
+.fontRoboto {
+  font-family: "Roboto", sans-serif;
+}
 
 @theme {
   --color-primary-50: var(--color-purple-50);

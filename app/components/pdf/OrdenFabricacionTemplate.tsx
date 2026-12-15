@@ -1,5 +1,5 @@
 import React from "react";
-import { Document, View } from "@react-pdf/renderer";
+import { View } from "@react-pdf/renderer";
 import type { Pedido } from "~/types/pedido";
 import {
   Subtitle,
@@ -7,9 +7,6 @@ import {
   Row,
   Cell,
   TitleBox,
-  PageTemplate,
-  HeaderTemplate,
-  FooterTemplate,
   MultiPageTemplate,
 } from "./pdfComponents";
 import { DatosPedido, DatosCamion, DatosColor } from "./commonDataTemplate";

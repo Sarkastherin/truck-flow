@@ -24,6 +24,7 @@ import {
 import pkg from "../../package.json";
 import { LogoComponent } from "~/components/LogoComponent";
 import { useUser } from "~/context/UserContext";
+import { Button } from "flowbite-react";
 const appVersion = pkg.version;
 
 type DashboardAction = {
@@ -248,6 +249,7 @@ export function Welcome() {
 
   return (
     <main className="mt-8">
+      {/* <NavLink to="/pdf">ver pdf</NavLink> */}
       <section className="overflow-hidden rounded-4xl border border-base-200 bg-white shadow-sm dark:border-base-800 dark:bg-base-950">
         <div className="border-b border-base-200 bg-[radial-gradient(circle_at_top_left,rgba(59,130,246,0.18),transparent_32%),radial-gradient(circle_at_top_right,rgba(16,185,129,0.16),transparent_28%)] p-6 dark:border-base-800 md:p-8">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">

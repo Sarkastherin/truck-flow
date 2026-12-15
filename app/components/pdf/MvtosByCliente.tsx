@@ -134,18 +134,20 @@ const TableDetailSection = ({
   concepto,
   cheques,
   socios,
+  getPedidoNumber
 }: {
   children?: React.ReactNode;
   pedidoAsociado?: string;
   concepto?: string;
   cheques: Cheque[];
   socios: SocioComercial[];
+  getPedidoNumber:(pedidoId: string) => string;
 }) => (
   <View style={{ padding: "3pt 6pt" }}>
     <View style={{ display: "flex", flexDirection: "row", fontSize:"9pt" }}>
       <View style={{ display: "flex", flexDirection: "row", flex: 1 }}>
         <Text style={{ fontWeight: "bold" }}>Pedido asociado: </Text>
-        <Text>{pedidoAsociado ? "PED-001" : "No aplica"}</Text>
+        <Text>{pedidoAsociado ? getPedidoNumber(pedidoAsociado) : "No aplica"}</Text>
       </View>
       <View style={{ display: "flex", flexDirection: "row", flex: 2 }}>
         <Text style={{ fontWeight: "bold" }}>Concepto: </Text>
@@ -326,6 +328,7 @@ export const MvtoByClienteTemplate: React.FC<OrdenFabricacionProps> = ({
                   concepto={mov.concepto}
                   cheques={mov.cheques || []}
                   socios={socios}
+                  getPedidoNumber={getPedidoNumber}
                 ></TableDetailSection>
               </TableRowBody>
             );

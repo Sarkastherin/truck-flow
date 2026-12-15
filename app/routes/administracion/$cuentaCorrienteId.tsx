@@ -16,7 +16,6 @@ import { FaFilePdf } from "react-icons/fa6";
 import { PDFDownloadLink } from "@react-pdf/renderer";
 import { MvtoByClienteTemplate } from "~/components/pdf/MvtosByCliente";
 import { usePedido } from "~/context/PedidoContext";
-import ReactPDF from "@react-pdf/renderer";
 export function meta({}: Route.MetaArgs) {
   return [
     { title: "Cuenta Corriente" },

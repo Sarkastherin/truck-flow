@@ -14,6 +14,7 @@ export default [
     index("routes/home.tsx"),
     ...prefix("pedidos", [
       index("routes/pedidos/index.tsx"),
+      route("params/:query", "routes/pedidos/$query.tsx"),
       route("nuevo", "routes/pedidos/nuevo.tsx"),
       layout("layouts/layoutPedido.tsx", [
         route(":pedidoId", "routes/pedidos/$pedidoId.tsx"),

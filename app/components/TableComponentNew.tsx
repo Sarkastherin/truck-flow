@@ -449,7 +449,7 @@ export default function TableComponent<T extends { active?: boolean }>({
         resizable
         title={
           <div className="flex w-full items-center justify-between gap-4">
-            {title && <SubTitles title={title} back_path={backPath} />}
+            {title && <SubTitles title={title} back_path={backPath?backPath:undefined} />}
             {message && message}
             <div className="flex items-center gap-3 w-1/2">
               {showColumnVisibility && toggleableColumns.length > 0 && (

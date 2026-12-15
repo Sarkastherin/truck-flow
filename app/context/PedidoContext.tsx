@@ -159,6 +159,8 @@ type PedidoContextType = {
     newStatus: string,
   ) => Promise<Response>;
   generatePedidoNumber: (fechaPedido: string) => string | null;
+  pedidosGroupByYear: [string, Pedido[]][] | undefined
+  pedidosPendientes: Pedido[] | undefined
 };
 type HeadersType = {
   pedidos: SheetCellValue[] | null;
@@ -312,6 +314,23 @@ export const PedidosProvider = ({
       setIsLoading(false);
     }
   }, [socios, carroceriasUsadas]);
+  const pedidosGroupByYear = useMemo(() => {
+    const data = pedidos?.reduce(
+      (acc, ped) => {
+        const key = ped.fecha_pedido.slice(0, 4);
+        if (!acc[key]) {
+          acc[key] = [];
+        }
+        acc[key].push(ped);
+        return acc;
+      },
+      {} as Record<string, Pedido[]>,
+    );
+    if(data) return Object.entries(data)
+  }, [pedidos]);
+const pedidosPendientes = useMemo(() => {
+    return pedidos?.filter(ped => ped.status!=="finalizada" && ped.status!=="cancelado")
+  }, [pedidos]);
   const getPedidoLabel = (pedidoId: string) => {
     const pedido = (pedidos ?? []).find((p) => String(p.id) === pedidoId);
     if (!pedido) return pedidoId;
@@ -1233,6 +1252,8 @@ export const PedidosProvider = ({
         updateStatusPedido,
         isReady,
         isLoading,
+        pedidosGroupByYear,
+        pedidosPendientes
       }}
     >
       {children}

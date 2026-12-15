@@ -1,5 +1,5 @@
 import React from "react";
-import { View } from "@react-pdf/renderer";
+import { View, Text } from "@react-pdf/renderer";
 import type { Pedido } from "~/types/pedido";
 import {
   Subtitle,
@@ -36,6 +36,15 @@ export const OrdenFabricacionTemplate: React.FC<OrdenFabricacionProps> = ({
         responsable={responsable}
       />
       <DatosCamion pedidoData={pedidoData} toColocaion={false} />
+      {pedidoData?.camion?.marca === "scania" && (
+        <View style={{fontSize:"12pt", fontWeight:"bold", border:"1px solid #444", padding:"8pt 10pt"}}>
+          <Text>
+            SCANIA V4x2 – Atención: Requiere modificación de escaleras del
+            lado acompañante por interferencia con el tanque.
+          </Text>
+        </View>
+      )}
+
       <View>
         <Subtitle>Detalles de la Carrocería</Subtitle>
         <View style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -152,6 +161,13 @@ export const OrdenFabricacionTemplate: React.FC<OrdenFabricacionProps> = ({
               />
             </Row>
           </Box>
+          {pedidoData?.carroceria?.tipo_zocalo === "gross_nuevo" && (
+        <View style={{fontSize:"12pt", fontWeight:"bold", border:"1px solid #444", padding:"8pt 10pt"}}>
+          <Text>
+            ZÓCALO GROSS NUEVO (RECTO) - Requiere refuerzo o una Paloma adicional en parante entre puerta lateral y cuchetin
+          </Text>
+        </View>
+      )}
           <Box>
             <TitleBox title="Cuchetín" />
             {pedidoData?.carroceria?.cuchetin ? (

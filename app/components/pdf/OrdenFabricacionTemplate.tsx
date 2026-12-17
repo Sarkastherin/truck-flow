@@ -161,7 +161,7 @@ export const OrdenFabricacionTemplate: React.FC<OrdenFabricacionProps> = ({
               />
             </Row>
           </Box>
-          {pedidoData?.carroceria?.tipo_zocalo === "gross_nuevo" && (
+          {pedidoData?.carroceria?.tipo_zocalo === "recto" && (
         <View style={{fontSize:"12pt", fontWeight:"bold", border:"1px solid #444", padding:"8pt 10pt"}}>
           <Text>
             ZÓCALO GROSS NUEVO (RECTO) - Requiere refuerzo o una Paloma adicional en parante entre puerta lateral y cuchetin

@@ -37,10 +37,17 @@ export const OrdenFabricacionTemplate: React.FC<OrdenFabricacionProps> = ({
       />
       <DatosCamion pedidoData={pedidoData} toColocaion={false} />
       {pedidoData?.camion?.marca === "scania" && (
-        <View style={{fontSize:"12pt", fontWeight:"bold", border:"1px solid #444", padding:"8pt 10pt"}}>
+        <View
+          style={{
+            fontSize: "12pt",
+            fontWeight: "bold",
+            border: "1px solid #444",
+            padding: "8pt 10pt",
+          }}
+        >
           <Text>
-            SCANIA V4x2 – Atención: Requiere modificación de escaleras del
-            lado acompañante por interferencia con el tanque.
+            SCANIA V4x2 – Atención: Requiere modificación de escaleras del lado
+            acompañante por interferencia con el tanque.
           </Text>
         </View>
       )}
@@ -162,12 +169,35 @@ export const OrdenFabricacionTemplate: React.FC<OrdenFabricacionProps> = ({
             </Row>
           </Box>
           {pedidoData?.carroceria?.tipo_zocalo === "recto" && (
-        <View style={{fontSize:"12pt", fontWeight:"bold", border:"1px solid #444", padding:"8pt 10pt"}}>
-          <Text>
-            ZÓCALO RECTO - Requiere refuerzo o una Paloma adicional en parante entre puerta lateral y cuchetin
-          </Text>
-        </View>
-      )}
+            <View
+              style={{
+                fontSize: "12pt",
+                fontWeight: "bold",
+                border: "1px solid #444",
+                padding: "8pt 10pt",
+              }}
+            >
+              <Text>
+                ZÓCALO RECTO - Requiere refuerzo o una Paloma adicional en
+                parante entre puerta lateral y cuchetin
+              </Text>
+            </View>
+          )}
+          {pedidoData?.carroceria?.tipo_zocalo === "gross_nuevo" && (
+            <View
+              style={{
+                fontSize: "12pt",
+                fontWeight: "bold",
+                border: "1px solid #444",
+                padding: "8pt 10pt",
+              }}
+            >
+              <Text>
+                ZÓCALO GROSS NUEVO - Requiere refuerzo o una Paloma adicional en
+                parante entre puerta lateral y cuchetin
+              </Text>
+            </View>
+          )}
           <Box>
             <TitleBox title="Cuchetín" />
             {pedidoData?.carroceria?.cuchetin ? (

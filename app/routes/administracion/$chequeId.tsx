@@ -1,4 +1,4 @@
-import { Input, formatCuit, Select } from "~/components/InputsForm";
+import { Input, formatCuit, Select, ToggleSwitch } from "~/components/InputsForm";
 import { Button, Card } from "flowbite-react";
 import { useEffect, useState } from "react";
 import {
@@ -363,6 +363,38 @@ export default function ChequeForm() {
                     error={errors.notas?.message as string}
                   />
                 </div>
+                <div className="md:col-span-3">
+                  <ToggleSwitch
+                    label="Cheque de terceros"
+                    value={Boolean(watch("es_tercero"))}
+                    onCustumChange={(checked) => {
+                      setValue("es_tercero", checked, { shouldDirty: true });
+                      if (!checked) {
+                        setValue("librador_nombre", "", { shouldDirty: true });
+                        setValue("librador_cuit", "", { shouldDirty: true });
+                      }
+                    }}
+                  />
+                </div>
+                {watch("es_tercero") && (
+                  <>
+                    <Input
+                      label="Librador (nombre)"
+                      placeholder="Quién emitió el cheque"
+                      {...register(`librador_nombre`, {
+                        required: "Requerido si es cheque de terceros",
+                      })}
+                      error={errors.librador_nombre?.message as string}
+                      requiredField={true}
+                    />
+                    <Input
+                      label="Librador (CUIT)"
+                      placeholder="Ej: 20304050607"
+                      {...register(`librador_cuit`)}
+                      error={errors.librador_cuit?.message as string}
+                    />
+                  </>
+                )}
               </div>
             </fieldset>
           )}

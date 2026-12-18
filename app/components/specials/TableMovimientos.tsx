@@ -29,6 +29,7 @@ import {
   TableRow,
 } from "flowbite-react";
 import { BadgeStatusCheque } from "~/components/specials/Badges";
+import { formatCuit } from "~/components/InputsForm";
 const getColumns = (
   handleGetPedidoNumber: (pedidoId: string) => string,
 ): TableColumn<MovimientoDetalle>[] => [
@@ -159,18 +160,6 @@ export default function TableMovimientos({
   const handleOnUpdate = async (data: MovimientoFormValues) => {
     await onUpdate(data, filesRef.current);
   };
-  const InfoField = ({
-    label,
-    value,
-  }: {
-    label: string;
-    value?: string | number;
-  }) => (
-    <div className="">
-      <span>{label}:</span>
-      <span>{value || "-"}</span>
-    </div>
-  );
   const ExpandedRow = ({
     data: row,
   }: ExpanderComponentProps<MovimientoDetalle>) => {
@@ -206,6 +195,7 @@ export default function TableMovimientos({
                 <col className="w-[1%]" />
                 <col className="w-[1%]" />
                 <col className="w-[1%]" />
+                <col className="w-[18%]" />
                 <col className="w-[14%]" />
                 <col className="w-[1%]" />
                 <col />
@@ -221,6 +211,9 @@ export default function TableMovimientos({
                   </TableHeadCell>
                   <TableHeadCell className="bg-primary-200/70 dark:bg-primary-800/50 dark:text-white ">
                     Número
+                  </TableHeadCell>
+                  <TableHeadCell className="bg-primary-200/70 dark:bg-primary-800/50 dark:text-white ">
+                    Librador
                   </TableHeadCell>
                   <TableHeadCell className="bg-primary-200/70 dark:bg-primary-800/50 dark:text-white ">
                     Fecha de cobro
@@ -250,6 +243,15 @@ export default function TableMovimientos({
                     </TableCell>
                     <TableCell className="px-4 py-2 text-base-700 dark:text-base-300">
                       {cheque.numero}
+                    </TableCell>
+                    <TableCell className="px-4 py-2 text-base-700 dark:text-base-300">
+                      {cheque.es_tercero
+                        ? `${cheque.librador_nombre || "-"}${
+                            cheque.librador_cuit
+                              ? ` · CUIT ${formatCuit(cheque.librador_cuit)}`
+                              : ""
+                          }`
+                        : "-"}
                     </TableCell>
                     <TableCell className="px-4 py-2 text-base-700 dark:text-base-300">
                       {cheque.fecha_cobro}

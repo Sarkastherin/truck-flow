@@ -7,7 +7,7 @@ import {
 } from "~/types/cuentas-corrientes";
 import { formatDateUStoES, formatCurrency } from "~/utils/formats";
 import { capitalize } from "~/utils/functions";
-import { Input, Select } from "~/components/InputsForm";
+import { Input, Select, formatCuit } from "~/components/InputsForm";
 import { useMemo, useState } from "react";
 import {
   FileInputComponent,
@@ -221,6 +221,22 @@ export default function EditMovimiento({
                     )}
                   />
                   <InfoField label="Tipo" value={capitalize(cheque.tipo)} />
+                  {(cheque.es_tercero || cheque.librador_nombre) && (
+                    <>
+                      <InfoField
+                        label="Librador"
+                        value={cheque.librador_nombre || "-"}
+                      />
+                      <InfoField
+                        label="CUIT librador"
+                        value={
+                          cheque.librador_cuit
+                            ? formatCuit(cheque.librador_cuit)
+                            : "-"
+                        }
+                      />
+                    </>
+                  )}
                 </div>
                 {cheque.notas && (
                   <div className="mt-3 pt-3 border-t border-base-200 dark:border-base-700">

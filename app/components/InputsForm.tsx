@@ -603,8 +603,10 @@ type MaskedInputProps = Omit<
   requiredField?: boolean;
 };
 
-export const formatCuit = (value: string): string => {
-  const cleaned = value.replace(/\D/g, "").slice(0, 11);
+export const formatCuit = (value: string | number | null | undefined): string => {
+  const cleaned = String(value ?? "")
+    .replace(/\D/g, "")
+    .slice(0, 11);
 
   if (cleaned.length <= 2) {
     return cleaned;

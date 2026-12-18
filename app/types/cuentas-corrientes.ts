@@ -113,6 +113,9 @@ export type Cheque = CommonTypes & {
   fecha_rechazo?: string;
   motivo_rechazo?: string;
   notas?: string;
+  es_tercero?: boolean;
+  librador_nombre?: string;
+  librador_cuit?: string;
 };
 export type ChequeConSociosYMovimiento = CommonTypes &
   Cheque & {

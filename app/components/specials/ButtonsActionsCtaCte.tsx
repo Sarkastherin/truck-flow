@@ -67,6 +67,9 @@ export default function ButtonsActionsCtaCte({
               fecha_cobro: "",
               status: "en_cartera" as const,
               notas: "",
+              es_tercero: false,
+              librador_nombre: "",
+              librador_cuit: "",
             },
           ]
         : [];

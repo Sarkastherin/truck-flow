@@ -38,6 +38,11 @@ import { useUser } from "./UserContext";
 import { createFolderIfNotExists } from "~/backend/Database/apiDrive";
 import type { FileTypeActions } from "~/components/FileInputComponent";
 import { deleteFileFromDrive } from "~/backend/Database/apiDrive";
+import {
+  findChequeConflicto,
+  type ChequeConflictInput,
+  type ChequeConflicto,
+} from "~/utils/chequeDupes";
 
 type CrudResponse = {
   success: boolean;
@@ -79,7 +84,9 @@ type AdministracionContextType = {
     deletedIds: string[],
   ) => Promise<CrudResponse>;
   createNewMovimiento: CreateGlobalMethod<MovimientoDetalle>;
-  isCHEQUERegistered: (numeroCheque: number, cliente_id: string) => boolean;
+  findChequeDuplicado: (
+    cheque: ChequeConflictInput,
+  ) => ChequeConflicto<ChequeConSociosYMovimiento> | null;
   anularPago: (
     movimientoId: string,
     fechaAnulacion: string,
@@ -519,15 +526,12 @@ export const AdministracionProvider = ({
     },
     [uploadFiles, CUDDocumentos],
   );
-  const isCHEQUERegistered = useCallback(
-    (numeroCheque: number, cliente_id: string) => {
-      return cheques.some(
-        (cheque) =>
-          cheque.numero === numeroCheque &&
-          cheque.cliente.id === cliente_id &&
-          cheque.status !== "anulado" &&
-          cheque.status !== "rechazado",
+  const findChequeDuplicado = useCallback(
+    (cheque: ChequeConflictInput) => {
+      const activos = cheques.filter(
+        (c) => c.status !== "anulado" && c.status !== "rechazado",
       );
+      return findChequeConflicto(cheque, activos);
     },
     [cheques],
   );
@@ -605,7 +609,7 @@ export const AdministracionProvider = ({
         CUDCheques,
         CUDMovimientos,
         createNewMovimiento,
-        isCHEQUERegistered,
+        findChequeDuplicado,
         anularPago,
         isLoading
       }}

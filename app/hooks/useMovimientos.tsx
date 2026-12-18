@@ -2,6 +2,7 @@ import { useForm, useFieldArray } from "react-hook-form";
 import type { FileTypeActions } from "~/components/FileInputComponent";
 import { useAdministracion } from "~/context/AdministracionContext";
 import { useModal } from "~/context/ModalContext";
+import { findChequeConflicto } from "~/utils/chequeDupes";
 import type {
   MovimientoFormValues,
   MovimientoDetalle,
@@ -11,7 +12,7 @@ export const useMovimientos = () => {
   const {
     createMovimiento,
     updateMovimientoAndDocumentos,
-    isCHEQUERegistered,
+    findChequeDuplicado,
     anularPago,
   } = useAdministracion();
   const { setMessageForm, setStepForm } = useModal();
@@ -41,25 +42,38 @@ export const useMovimientos = () => {
     files: FileList | null,
   ) => {
     if (data.origen === "cheque") {
-      const chequeNumbers = data.cheques.map((c) => c.numero);
-      const hasDuplicateCheques = chequeNumbers.some(
-        (num, idx) => chequeNumbers.indexOf(num) !== idx,
-      );
-      if (hasDuplicateCheques) {
-        setMessageForm("Error: Cheques duplicados");
-        setStepForm("error");
-        return;
-      }
-      if (chequeNumbers.some((num) => num === undefined)) {
+      if (data.cheques.some((c) => c.numero === undefined || !Number(c.numero))) {
         setMessageForm("Error: Número de cheque inválido");
         setStepForm("error");
         return;
       }
-      const isRegistered = chequeNumbers.some((num) => isCHEQUERegistered(num as number, data.cliente_id));
-      if (isRegistered) {
-        setMessageForm("Error: Cheque ya registrado");
-        setStepForm("error");
-        return;
+      for (let i = 0; i < data.cheques.length; i++) {
+        const otros = data.cheques.filter((_, idx) => idx !== i);
+        const conflicto = findChequeConflicto(data.cheques[i], otros);
+        if (conflicto?.level === "exacto") {
+          setMessageForm(
+            `Error: Cheque N° ${data.cheques[i].numero} duplicado en este movimiento`,
+          );
+          setStepForm("error");
+          return;
+        }
+      }
+      for (const cheque of data.cheques) {
+        const conflicto = findChequeDuplicado({
+          ...cheque,
+          cliente_id: data.cliente_id,
+        });
+        if (conflicto?.level === "exacto") {
+          setMessageForm(
+            `Error: El cheque N° ${cheque.numero} ya está registrado${
+              conflicto.existing.cliente?.razon_social
+                ? ` a nombre de ${conflicto.existing.cliente.razon_social}`
+                : ""
+            }`,
+          );
+          setStepForm("error");
+          return;
+        }
       }
     }
     const result = await createMovimiento(data as MovimientoDetalle, files);

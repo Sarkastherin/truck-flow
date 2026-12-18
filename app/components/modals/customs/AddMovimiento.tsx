@@ -15,6 +15,7 @@ import {
   Select,
   Textarea,
   CurrencyInput,
+  ToggleSwitch,
 } from "~/components/InputsForm";
 import {
   optionMediosPago,
@@ -23,7 +24,7 @@ import {
 import { LuBanknote, LuDollarSign, LuTrash2 } from "react-icons/lu";
 import { Button } from "flowbite-react";
 import { useAdministracion } from "~/context/AdministracionContext";
-import { formatCurrency } from "~/utils/formats";
+import { formatCurrency, formatDateUStoES } from "~/utils/formats";
 import PedidoInputSearch from "~/components/specials/PedidoInputSearch";
 export default function AddMovimiento({
   props,
@@ -45,7 +46,7 @@ export default function AddMovimiento({
 }) {
   const { form, fieldArrayCheques, isEfectivo, files, setFiles, clienteId, isDevolucion } =
     props;
-  const { getBancos, bancos } = useAdministracion();
+  const { getBancos, bancos, findChequeDuplicado } = useAdministracion();
   const chequeFields = fieldArrayCheques.fields;
 
   const [totalCheques, setTotalCheques] = useState<number>(0);
@@ -93,6 +94,9 @@ export default function AddMovimiento({
       fecha_cobro: "",
       status: "en_cartera" as const,
       notas: "",
+      es_tercero: false,
+      librador_nombre: "",
+      librador_cuit: "",
     });
   };
   const mediosPagosEfectivo = useMemo(() => {
@@ -223,28 +227,70 @@ export default function AddMovimiento({
           </legend>
           {/* Cards de cheques */}
           <div className="space-y-3">
-            {chequeRows.map((field, index) => (
-              <div
-                key={field.id}
-                className="bg-blue-100/20 dark:bg-blue-950/20 border border-blue-300 dark:border-blue-600 rounded-lg p-4"
-              >
+            {chequeRows.map((field, index) => {
+              const conflicto = field.numero
+                ? findChequeDuplicado({
+                    numero: field.numero,
+                    banco: field.banco,
+                    importe: field.importe,
+                    librador_nombre: field.librador_nombre,
+                    librador_cuit: field.librador_cuit,
+                    cliente_id: clienteId,
+                  })
+                : null;
+              return (
+                <div
+                  key={field.id}
+                  className="bg-blue-100/20 dark:bg-blue-950/20 border border-blue-300 dark:border-blue-600 rounded-lg p-4"
+                >
                 <div className="flex items-center justify-between pb-2 border-b border-blue-200 dark:border-blue-600">
                   <div className="font-bold text-base-700 dark:text-base-300 text-sm flex items-center gap-4">
                     <span>Cheque #{index + 1}</span>
                   </div>
-                  {chequeRows.length > 1 && (
-                    <div className="w-fit">
-                      <Button
-                        type="button"
-                        color="red"
-                        onClick={() => fieldArrayCheques.remove(index)}
-                        className="px-3 "
-                        title="Eliminar forma de pago"
-                      >
-                        <LuTrash2 className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  )}
+                  <div className="flex items-center gap-4">
+                    <ToggleSwitch
+                      label="Cheque de terceros"
+                      sizing="sm"
+                      disabled={
+                        form.formState.isSubmitting ||
+                        !form.watch(`cheques.${index}.tipo`)
+                      }
+                      value={Boolean(field.es_tercero)}
+                      onCustumChange={(checked) => {
+                        form.setValue(`cheques.${index}.es_tercero`, checked, {
+                          shouldDirty: true,
+                          shouldValidate: true,
+                        });
+                        if (!checked) {
+                          form.setValue(
+                            `cheques.${index}.librador_nombre`,
+                            "",
+                            { shouldDirty: true },
+                          );
+                          form.setValue(`cheques.${index}.librador_cuit`, "", {
+                            shouldDirty: true,
+                          });
+                          form.clearErrors([
+                            `cheques.${index}.librador_nombre`,
+                            `cheques.${index}.librador_cuit`,
+                          ]);
+                        }
+                      }}
+                    />
+                    {chequeRows.length > 1 && (
+                      <div className="w-fit">
+                        <Button
+                          type="button"
+                          color="red"
+                          onClick={() => fieldArrayCheques.remove(index)}
+                          className="px-3 "
+                          title="Eliminar forma de pago"
+                        >
+                          <LuTrash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-2 mt-4">
                   <Select
@@ -357,9 +403,85 @@ export default function AddMovimiento({
                       disabled={!form.watch(`cheques.${index}.tipo`)}
                     />
                   </div>
+                  {field.es_tercero && (
+                    <>
+                      <Input
+                        sizing={"sm"}
+                        label="Librador (nombre)"
+                        placeholder="Quién emitió el cheque"
+                        {...form.register(`cheques.${index}.librador_nombre`, {
+                          required: "Requerido si es cheque de terceros",
+                        })}
+                        error={
+                          form.formState.errors.cheques?.[index]
+                            ?.librador_nombre?.message as string
+                        }
+                        requiredField={true}
+                        disabled={!form.watch(`cheques.${index}.tipo`)}
+                      />
+                      <Input
+                        sizing={"sm"}
+                        label="Librador (CUIT)"
+                        placeholder="Ej: 20304050607"
+                        {...form.register(`cheques.${index}.librador_cuit`)}
+                        error={
+                          form.formState.errors.cheques?.[index]?.librador_cuit
+                            ?.message as string
+                        }
+                        disabled={!form.watch(`cheques.${index}.tipo`)}
+                      />
+                    </>
+                  )}
+                  {conflicto && (
+                    <div
+                      className={`col-span-full rounded-md border px-3 py-2 text-xs ${
+                        conflicto.level === "exacto"
+                          ? "border-red-300 bg-red-50 text-red-700 dark:border-red-700 dark:bg-red-950/40 dark:text-red-300"
+                          : "border-amber-300 bg-amber-50 text-amber-700 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+                      }`}
+                    >
+                      {conflicto.level === "exacto" ? (
+                        <>
+                          <strong>Cheque ya registrado:</strong> N°{" "}
+                          {conflicto.existing.numero}
+                          {conflicto.existing.cliente?.razon_social
+                            ? ` de ${conflicto.existing.cliente.razon_social}`
+                            : ""}
+                          {conflicto.existing.fecha_ingreso
+                            ? `, ingresado el ${formatDateUStoES(conflicto.existing.fecha_ingreso)}`
+                            : ""}
+                          . No se permite cargar el mismo cheque dos veces.
+                        </>
+                      ) : (
+                        <>
+                          <strong>Possible duplicado:</strong> ya existe un
+                          cheque N° {conflicto.existing.numero}
+                          {conflicto.existing.cliente?.razon_social
+                            ? ` de ${conflicto.existing.cliente.razon_social}`
+                            : ""}
+                          {conflicto.existing.banco
+                            ? ` (${
+                                bancos?.find(
+                                  (b) => b.value === conflicto.existing.banco,
+                                )?.label ?? conflicto.existing.banco
+                              })`
+                            : ""}
+                          {conflicto.existing.importe
+                            ? ` por ${formatCurrency(conflicto.existing.importe)}`
+                            : ""}
+                          {conflicto.existing.fecha_ingreso
+                            ? `, ingresado el ${formatDateUStoES(conflicto.existing.fecha_ingreso)}`
+                            : ""}
+                          . Verifique que no sea el mismo cheque antes de
+                          continuar.
+                        </>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
           <button
             type="button"

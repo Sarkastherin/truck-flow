@@ -2,11 +2,11 @@ export type ChequeConflictLevel = "exacto" | "sospechoso";
 
 export type ChequeConflictInput = {
   numero?: number | string | null;
-  banco?: string | null;
+  banco?: string | number | null;
   importe?: number | string | null;
-  librador_nombre?: string | null;
-  librador_cuit?: string | null;
-  cliente_id?: string | null;
+  librador_nombre?: string | number | null;
+  librador_cuit?: string | number | null;
+  cliente_id?: string | number | null;
 };
 
 export type ChequeConflicto<T> = {
@@ -14,16 +14,16 @@ export type ChequeConflicto<T> = {
   existing: T;
 };
 
-export const normalizeLibrador = (value?: string | null): string =>
-  (value ?? "")
+export const normalizeLibrador = (value?: string | number | null): string =>
+  String(value ?? "")
     .trim()
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/\s+/g, " ");
 
-export const normalizeCuit = (value?: string | null): string =>
-  (value ?? "").replace(/\D/g, "");
+export const normalizeCuit = (value?: string | number | null): string =>
+  String(value ?? "").replace(/\D/g, "");
 
 type LibradorEfectivo = { tipo: "cuit" | "nombre" | "cliente"; valor: string };
 

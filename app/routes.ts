@@ -10,7 +10,7 @@ export default [
   
   route("login", "routes/login.tsx"),
   layout("layouts/main.tsx", [
-    route("pdf", "routes/pdfDEV.tsx"),
+    //route("pdf", "routes/pdfDEV.tsx"),
     index("routes/home.tsx"),
     ...prefix("pedidos", [
       index("routes/pedidos/index.tsx"),

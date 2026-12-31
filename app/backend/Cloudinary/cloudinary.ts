@@ -2,8 +2,6 @@ import imageCompression from "browser-image-compression";
 
 const cloudName = import.meta.env.VITE_CLOUD_NAME;
 const uploadPreset = import.meta.env.VITE_UPLOAD_PRESET;
-const apiKey = import.meta.env.VITE_API_KEY_CLOUD;
-const apiSecret = import.meta.env.VITE_API_SECRET_CLOUD;
 
 const uploadImage = async (file: File) => {
   if (!file.type.startsWith("image/")) {
@@ -27,7 +25,7 @@ const uploadImage = async (file: File) => {
     {
       method: "POST",
       body: formData,
-    }
+    },
   );
 
   if (!res.ok) {
@@ -44,42 +42,99 @@ const uploadImage = async (file: File) => {
   };
 };
 
-const deleteImage = async (publicId: string): Promise<void> => {
-  if (!publicId) {
-    throw new Error("El public_id de la imagen es requerido");
+export type DeleteImagesInput = {
+  public_id: string;
+  carroceria_usada_id: string;
+};
+
+export type DeleteImageItemStatus =
+  | "deleted"
+  | "already_absent"
+  | "not_registered"
+  | "wrong_carroceria"
+  | "ambiguous_record"
+  | "cloudinary_error"
+  | "not_processed"
+  | "timeout";
+
+export type DeleteImageItemResult = {
+  public_id: string;
+  status: DeleteImageItemStatus;
+};
+
+export type DeleteImagesResponse = {
+  results: DeleteImageItemResult[];
+  summary: { succeeded: number; failed: number };
+};
+
+const DELETE_IMAGES_ENDPOINT = "/.netlify/functions/delete-image";
+const CLOUDINARY_SUCCESS_STATUSES: ReadonlySet<DeleteImageItemStatus> =
+  new Set(["deleted", "already_absent"]);
+
+function getGoogleAccessToken(): string {
+  const raw = localStorage.getItem("google_auth_token");
+  if (!raw) {
+    throw new Error("No hay sesión de Google activa");
+  }
+  try {
+    const token = JSON.parse(raw) as { access_token?: string };
+    if (!token.access_token) {
+      throw new Error("No hay token de acceso de Google");
+    }
+    return token.access_token;
+  } catch {
+    throw new Error("No hay token de acceso de Google");
+  }
+}
+
+const isCloudinarySuccess = (status: DeleteImageItemStatus): boolean =>
+  CLOUDINARY_SUCCESS_STATUSES.has(status);
+
+/**
+ * Elimina imágenes vía Netlify Function (el API Secret nunca sale del servidor).
+ * Devuelve resultado individual por public_id.
+ */
+const deleteImages = async (
+  images: DeleteImagesInput[],
+): Promise<DeleteImagesResponse> => {
+  if (!images || images.length === 0) {
+    throw new Error("No hay imágenes para eliminar");
   }
 
-  const timestamp = Math.round(Date.now() / 1000).toString();
-  const stringToSign = `public_id=${publicId}&timestamp=${timestamp}${apiSecret}`;
+  const accessToken = getGoogleAccessToken();
 
-  const encoder = new TextEncoder();
-  const data = encoder.encode(stringToSign);
-  const hashBuffer = await crypto.subtle.digest("SHA-1", data);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  const signature = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
-
-  const res = await fetch(
-    `https://api.cloudinary.com/v1_1/${cloudName}/image/destroy`,
-    {
+  let res: Response;
+  try {
+    res = await fetch(DELETE_IMAGES_ENDPOINT, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
       },
-      body: JSON.stringify({
-        public_id: publicId,
-        api_key: apiKey,
-        timestamp,
-        signature,
-      }),
-    }
-  );
+      body: JSON.stringify({ images }),
+    });
+  } catch {
+    throw new Error("No se pudo contactar con el servidor de eliminación");
+  }
+
+  const data = (await res.json().catch(() => null)) as
+    | DeleteImagesResponse
+    | { code?: string; error?: string }
+    | null;
 
   if (!res.ok) {
-    const errorData = await res.json().catch(() => ({}));
-    throw new Error(
-      errorData.error?.message || "Error eliminando imagen de Cloudinary"
-    );
+    const message =
+      data && "error" in data && data.error
+        ? data.error
+        : "Error eliminando imágenes";
+    throw new Error(message);
   }
+
+  if (!data || !Array.isArray((data as DeleteImagesResponse).results)) {
+    throw new Error("Respuesta inválida del servidor de eliminación");
+  }
+
+  return data as DeleteImagesResponse;
 };
 
-export { uploadImage, deleteImage };
+export { uploadImage, deleteImages, isCloudinarySuccess };

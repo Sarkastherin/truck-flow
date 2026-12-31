@@ -43,7 +43,11 @@ import ImageGallery from "react-image-gallery";
 import type { GalleryItem } from "react-image-gallery";
 import ImageFileComponent from "~/components/ImageFileComponent";
 import type { dataToPayload } from "~/components/ImageFileComponent";
-import { deleteImage } from "~/backend/Cloudinary/cloudinary";
+import {
+  deleteImages,
+  isCloudinarySuccess,
+  type DeleteImageItemStatus,
+} from "~/backend/Cloudinary/cloudinary";
 import type { Fotos } from "~/types/carroceria-usada";
 import { BadgeStatusCarroceriaUsada } from "~/components/specials/Badges";
 import {
@@ -284,34 +288,101 @@ export default function NuevaCarroceriaUsada({ data }: { data?: FormValues }) {
 
     const fotos = data?.fotos || [];
     const fotosToDelete = fotos.filter((f) => selectedPhotos.has(f.id));
-    const errors: string[] = [];
 
-    for (const foto of fotosToDelete) {
-      try {
-        await deleteImage(foto.public_id);
-      } catch (error) {
-        console.warn(
-          `Error eliminando de Cloudinary: ${foto.public_id}`,
-          error,
-        );
-        errors.push(foto.public_id || "imagen");
+    try {
+      const response = await deleteImages(
+        fotosToDelete.map((foto) => ({
+          public_id: foto.public_id,
+          carroceria_usada_id: foto.carroceria_usada_id,
+        })),
+      );
+
+      const statusByPublicId = new Map(
+        response.results.map((result) => [result.public_id, result.status]),
+      );
+
+      const okFotos = fotosToDelete.filter((foto) =>
+        isCloudinarySuccess(
+          (statusByPublicId.get(foto.public_id) ??
+            "not_processed") as DeleteImageItemStatus,
+        ),
+      );
+      const okIds = okFotos.map((foto) => foto.id);
+      const failedFotos = fotosToDelete.filter(
+        (foto) => !okFotos.includes(foto),
+      );
+
+      let sheetFailed = false;
+      if (okIds.length > 0) {
+        const sheetResult = await CUDFotos([], okIds);
+        sheetFailed = !sheetResult.success;
       }
-    }
 
-    const result = await CUDFotos([], Array.from(selectedPhotos));
+      const countByStatus = (status: DeleteImageItemStatus) =>
+        response.results.filter((result) => result.status === status).length;
 
-    if (!result.success || errors.length > 0) {
-      openModal("error", {
-        message: `Error al eliminar algunas imágenes. ${errors.length > 0 ? `No se pudieron eliminar de Cloudinary: ${errors.join(", ")}` : ""}`,
-      });
-    } else {
+      const parts: string[] = [];
+      if (okIds.length > 0 && !sheetFailed) {
+        parts.push(`${okIds.length} imagen(es) eliminada(s) con éxito.`);
+      }
+      if (okIds.length > 0 && sheetFailed) {
+        parts.push(
+          `${okIds.length} imagen(es) eliminadas de Cloudinary, pero no se pudo actualizar la hoja. Recargá e intentá limpiar de nuevo.`,
+        );
+      }
+
+      const statusLabels: Array<[DeleteImageItemStatus, string]> = [
+        ["not_registered", "no registradas en la hoja"],
+        ["wrong_carroceria", "pertenecen a otra carrocería"],
+        ["ambiguous_record", "con registros duplicados/inconsistentes"],
+        ["cloudinary_error", "con error de Cloudinary"],
+        ["not_processed", "no procesadas (tiempo agotado)"],
+        [
+          "timeout",
+          "interrumpidas (estado desconocido; no se limpia la hoja; reintentar)",
+        ],
+      ];
+      for (const [status, label] of statusLabels) {
+        const count = countByStatus(status);
+        if (count > 0) {
+          parts.push(`${count} ${label}.`);
+        }
+      }
+
+      if (parts.length === 0) {
+        parts.push("No se pudo eliminar ninguna imagen.");
+      }
+
+      const hasFailures = failedFotos.length > 0 || sheetFailed;
+      const allCleared =
+        !hasFailures && okFotos.length === fotosToDelete.length;
+
+      if (hasFailures) {
+        // Conservar solo las fallidas en la selección para reintento.
+        const failedIds = new Set(failedFotos.map((foto) => foto.id));
+        setSelectedPhotos(failedIds);
+        openModal("error", {
+          message: parts.join(" "),
+        });
+        return;
+      }
+
       openModal("success", {
-        message: `${selectedPhotos.size} imagen(es) eliminada(s) con éxito`,
+        message: parts.join(" "),
+      });
+      if (allCleared) {
+        setSelectedPhotos(new Set());
+        setIsEditingPhotos(false);
+      }
+    } catch (error) {
+      console.warn("Error eliminando imágenes:", error);
+      openModal("error", {
+        message:
+          error instanceof Error
+            ? error.message
+            : "Error al eliminar las imágenes.",
       });
     }
-
-    setSelectedPhotos(new Set());
-    setIsEditingPhotos(false);
   };
 
   return (

@@ -11,3 +11,5 @@
 
 # Archivos de desarrollo local
 /app/routes/pdfDEV.tsx
+# Local Netlify folder
+.netlify

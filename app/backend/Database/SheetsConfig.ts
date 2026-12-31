@@ -1,4 +1,11 @@
-export const MODE_DEV = import.meta.env.MODE === "development";
+// Acceso seguro a env: en el cliente Vite existe import.meta.env;
+// en Netlify Functions (Node/esbuild) puede no existir y no debe romper el import.
+const env: Record<string, string | undefined> =
+  (typeof import.meta !== "undefined" &&
+    (import.meta as { env?: Record<string, string | undefined> }).env) ||
+  {};
+
+export const MODE_DEV = env.MODE === "development";
 export const SHEET_NAMES_INVENTARIO = {
   inventario: "inventario",
   fotos: "fotos",
@@ -47,26 +54,26 @@ export const SHEET_NAMES_SUELDOS = {
   
 };
 
-export const SHEET_ID_PEDIDO = MODE_DEV
-  ? import.meta.env.VITE_SHEET_ID_PEDIDOS_DEV
-  : import.meta.env.VITE_SHEET_ID_PEDIDOS;
-export const SHEET_ID_CONFIGURACIONES = MODE_DEV
-  ? import.meta.env.VITE_SHEET_ID_CONFIGURACIONES_DEV
-  : import.meta.env.VITE_SHEET_ID_CONFIGURACIONES;
-export const SHEET_ID_SOCIOS = MODE_DEV
-  ? import.meta.env.VITE_SHEET_ID_SOCIOS_DEV
-  : import.meta.env.VITE_SHEET_ID_SOCIOS;
-export const SHEET_ID_CTAS_CORRIENTES = MODE_DEV
-  ? import.meta.env.VITE_SHEET_ID_CTAS_CORRI_DEV
-  : import.meta.env.VITE_SHEET_ID_CTAS_CORRI;
-export const SHEET_ID_INVENTARIO = MODE_DEV
-  ? import.meta.env.VITE_SHEET_ID_INVENTARIO_DEV
-  : import.meta.env.VITE_SHEET_ID_INVENTARIO;
-export const SHEET_ID_USUARIOS = MODE_DEV
-  ? import.meta.env.VITE_SHEET_ID_USERS_DEV
-  : import.meta.env.VITE_SHEET_ID_USERS;
-export const SHEET_ID_SUELDOS = MODE_DEV
-  ? import.meta.env.VITE_SHEET_ID_SUELDOS_DEV
-  : import.meta.env.VITE_SHEET_ID_SUELDOS;
+export const SHEET_ID_PEDIDO = (MODE_DEV
+  ? env.VITE_SHEET_ID_PEDIDOS_DEV
+  : env.VITE_SHEET_ID_PEDIDOS) as string;
+export const SHEET_ID_CONFIGURACIONES = (MODE_DEV
+  ? env.VITE_SHEET_ID_CONFIGURACIONES_DEV
+  : env.VITE_SHEET_ID_CONFIGURACIONES) as string;
+export const SHEET_ID_SOCIOS = (MODE_DEV
+  ? env.VITE_SHEET_ID_SOCIOS_DEV
+  : env.VITE_SHEET_ID_SOCIOS) as string;
+export const SHEET_ID_CTAS_CORRIENTES = (MODE_DEV
+  ? env.VITE_SHEET_ID_CTAS_CORRI_DEV
+  : env.VITE_SHEET_ID_CTAS_CORRI) as string;
+export const SHEET_ID_INVENTARIO = (MODE_DEV
+  ? env.VITE_SHEET_ID_INVENTARIO_DEV
+  : env.VITE_SHEET_ID_INVENTARIO) as string;
+export const SHEET_ID_USUARIOS = (MODE_DEV
+  ? env.VITE_SHEET_ID_USERS_DEV
+  : env.VITE_SHEET_ID_USERS) as string;
+export const SHEET_ID_SUELDOS = (MODE_DEV
+  ? env.VITE_SHEET_ID_SUELDOS_DEV
+  : env.VITE_SHEET_ID_SUELDOS) as string;
 export const getCompleteSheetRange = (sheetNames: Record<string, string>) =>
   Object.values(sheetNames).map((name) => `${name}!A:ZZZ`);

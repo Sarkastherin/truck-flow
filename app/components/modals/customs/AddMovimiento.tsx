@@ -203,7 +203,7 @@ export default function AddMovimiento({
                       Total a pagar
                     </p>
                     <p className="text-2xl font-bold">
-                      ${formatCurrency(totalCheques)}
+                      {formatCurrency(totalCheques)}
                     </p>
                   </div>
                 </div>

@@ -8,3 +8,6 @@
 
 # Flowbite
 /.flowbite-react/
+
+# Archivos de desarrollo local
+/app/routes/pdfDEV.tsx
